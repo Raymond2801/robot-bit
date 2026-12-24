@@ -25,6 +25,8 @@ Mỗi màn có 3 đèn. Chương trình càng ít thẻ thì càng nhiều đèn
 
 Cả game nằm trong `index.html`, không cần cài đặt gì. Mở file bằng trình duyệt là chơi được.
 
+Game mở bằng tiếng Việt. Thêm `?lang=en` vào cuối địa chỉ thì mở bằng tiếng Anh. Nếu người chơi đã tự chọn ngôn ngữ trong game thì lựa chọn đó được giữ.
+
 Phần chơi lưu trong trình duyệt đang dùng, riêng cho từng robot, nên đổi máy hoặc đổi trình duyệt thì bắt đầu lại từ đầu.
 
 ## Thêm hoặc sửa màn

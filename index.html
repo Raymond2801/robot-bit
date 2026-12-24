@@ -453,11 +453,13 @@ const lights = (lv, n) => n <= lv.best ? 3 : n <= lv.best + 2 ? 2 : 1;
    bots[i].parts holds one entry per level, by its id (the name is from the time when every part had one level) */
 const KEY = 'robotBit1';
 const nobody = () => ({ parts: {} });
-let save = { lang: 'vi', sound: true, last: -1, bots: [nobody(), nobody(), nobody(), nobody()] };
+let save = { lang: 'vi', own: false, sound: true, last: -1, bots: [nobody(), nobody(), nobody(), nobody()] };
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
-  if (s && Array.isArray(s.bots)) save = { lang: s.lang === 'en' ? 'en' : 'vi', sound: s.sound !== false, last: s.bots[s.last] ? s.last : -1, bots: save.bots.map((b, i) => s.bots[i] && s.bots[i].parts ? { parts: s.bots[i].parts } : b) };
+  if (s && Array.isArray(s.bots)) save = { lang: s.lang === 'en' ? 'en' : 'vi', own: s.own === true, sound: s.sound !== false, last: s.bots[s.last] ? s.last : -1, bots: save.bots.map((b, i) => s.bots[i] && s.bots[i].parts ? { parts: s.bots[i].parts } : b) };
 } catch (e) { /* nothing saved, or saving is not allowed here */ }
+const asked = new URLSearchParams(location.search).get('lang');      // ?lang=vi or ?lang=en: what the visitor was reading on the page that links here
+if (!save.own && (asked === 'vi' || asked === 'en')) save.lang = asked;      // own: picked with the button in the game, and that stays
 lang = save.lang;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play on without saving */ } };
 let who = 0;
@@ -937,7 +939,7 @@ $('tags').addEventListener('click', e => {
 for (const n of ['pointerover', 'focusin']) $('tags').addEventListener(n, e => { hot = view === 'pick' ? +(e.target.closest('[data-bot]')?.dataset.bot ?? -1) : -1; });
 for (const n of ['pointerleave', 'focusout']) $('tags').addEventListener(n, () => { hot = -1; });
 $('back').addEventListener('click', () => show({ level: 'part', part: 'map', map: 'pick' }[view]));
-$('lang').addEventListener('click', () => { save.lang = lang = lang === 'vi' ? 'en' : 'vi'; keep(); chrome(); place(); });
+$('lang').addEventListener('click', () => { save.lang = lang = lang === 'vi' ? 'en' : 'vi'; save.own = true; keep(); chrome(); place(); });
 $('snd').addEventListener('click', () => { save.sound = !save.sound; keep(); snd.put(); chrome(); });
 $('hint').addEventListener('click', () => { const h = told(L()).hints; tip = (tip + 1) % h.length; say(T('hintN', { n: tip + 1, m: h.length }) + h[tip], 'hint'); });
 /* when a run ends its buttons change under the finger, so a press that comes a moment late does nothing */
