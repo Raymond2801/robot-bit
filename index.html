@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Bit</title>
+<meta name="description" content="Game giải đố lập trình cho trẻ 8–15 tuổi: xếp thẻ lệnh để robot Bit đi lấy pin và sửa từng bộ phận của chiếc máy tính.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 7V3' stroke='%2310262c' stroke-width='2'/%3E%3Ccircle cx='16' cy='3' r='2.500' fill='%23ffcf33'/%3E%3Crect x='3' y='7' width='26' height='22' rx='5' fill='%23ff5c48'/%3E%3Crect x='6' y='11' width='20' height='13' rx='2.500' fill='%2310262c'/%3E%3Crect x='10' y='14' width='4' height='7' fill='%23fff2b8'/%3E%3Crect x='18' y='14' width='4' height='7' fill='%23fff2b8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Tektur:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --teal: #0a7f86; --deep: #075961; --night: #05424a; --silk: #f3fbf7; --gold: #f2b63c; --ink: #10262c;
+    --bread: #ece5d3; --socket: #d5ccb5; --card: #fffdf6; --coral: #ff5c48; --coral2: #bf3827; --yel: #ffcf33; --vio: #7446f2;
+    --lines: linear-gradient(#d8412f, #d8412f), linear-gradient(#2a62c9, #2a62c9);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--teal); color: var(--silk); overflow: hidden;
+    font: 400 16px/1.4 Lexend, system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  h1, h2, h3 { font-family: Tektur, Lexend, system-ui, sans-serif; font-weight: 800; line-height: 1.05; margin: 0; }
+  p { margin: 0; }
+  button { font: inherit; font-weight: 600; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+  svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  [hidden] { display: none !important; }
+
+  /* ---------- frame: bar, stage, breadboard ---------- */
+  #app { height: 100%; position: relative; display: grid; grid-template: auto minmax(150px, 1fr) minmax(0, auto) / minmax(0, 1fr); }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--deep); position: relative; z-index: 3; }
+  #name { flex: 1; }
+  #name h1 { font-size: 23px; }
+  #name p { font-size: 14px; line-height: 1.3; margin-top: 2px; }
+  .tool { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; background: var(--night); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; white-space: nowrap; }
+  .tool:hover { background: #0b6a72; }
+  #pins { min-width: 0; background: none; padding: 0 4px; font: 700 18px Tektur, Lexend, sans-serif; }
+  #pins svg { stroke: none; fill: var(--coral); width: 16px; height: 26px; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #tags { position: absolute; inset: 0; }
+
+  /* ---------- the names under robots and computer parts ---------- */
+  .tag { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-radius: 22px; }
+  .lab { display: block; text-align: center; padding: 7px 14px 9px; border-radius: 14px; background: var(--night); transition: background .15s; }
+  .tag:hover .lab { background: var(--ink); }
+  .lab b { display: block; font: 800 19px/1.15 Tektur, Lexend, sans-serif; }
+  .lab i { display: block; font-style: normal; font-size: 14px; line-height: 1.3; }
+  .leds { display: flex; justify-content: center; gap: 7px; margin-top: 6px; }
+  .leds s { width: 13px; height: 13px; border-radius: 50%; background: #0c2b31; box-shadow: inset 0 0 0 2px #4a7f85; }
+  .leds s.on { background: var(--yel); box-shadow: 0 0 0 3px rgba(255, 207, 51, .3); }
+  .next .lab { background: var(--coral); color: var(--ink); }
+  .next:hover .lab { background: #ff7a69; }
+  .next .leds s { background: #a5402f; box-shadow: none; }
+  .wipe { position: absolute; transform: translateX(-50%); min-height: 36px; padding: 4px 10px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; border-radius: 10px; background: rgba(5, 66, 74, .55); }
+
+  /* ---------- what Bit says ---------- */
+  .note { grid-area: 2 / 1; place-self: start center; z-index: 2; margin: 10px; max-width: 740px; padding: 9px 16px; border-radius: 14px; background: var(--silk); color: var(--ink); font-size: 15.5px; line-height: 1.35; text-align: center; text-wrap: balance; cursor: default; }
+  #ruler { visibility: hidden; pointer-events: none; }
+  .note.bad { background: var(--ink); color: var(--silk); }
+
+  /* ---------- the breadboard, where programs are built ---------- */
+  #bread {
+    container-type: inline-size; grid-area: 3 / 1; z-index: 3; color: var(--ink); padding: 18px 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    background: var(--lines), radial-gradient(circle, #cbc1a8 1.4px, transparent 1.7px) 0 0 / 13px 13px, var(--bread);
+    background-repeat: no-repeat, no-repeat, repeat; background-size: 100% 3px, 100% 3px, 13px 13px; background-position: 0 5px, 0 11px, 0 0;
+  }
+  #bread > div { width: 100%; max-width: 470px; margin-inline: auto; flex: none; }
+  .rail { background: var(--bread); border-radius: 12px; padding: 4px 6px 7px; margin-inline: -6px; }
+  .rail.on:not(:only-child) { background: #fbf7ea; }
+  .rail + .rail { margin-top: 4px; }
+  .rail h3 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; padding: 2px 2px 6px; }
+  .rail h3 span { font: 400 14px Lexend, sans-serif; }
+  .rail h3 em { font: 600 14px Lexend, sans-serif; background: var(--ink); color: var(--silk); border-radius: 8px; padding: 1px 8px; }
+  .rail h3 button { margin-left: auto; font: 400 14px Lexend, sans-serif; text-decoration: underline; text-underline-offset: 3px; padding: 7px 4px; margin-block: -5px; border-radius: 6px; }
+  .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px 6px; }
+  .socket, .card { position: relative; width: 100%; aspect-ratio: 9 / 10; min-height: 40px; }
+  .socket { border-radius: 10px; background: var(--socket); box-shadow: inset 0 2px 0 #b9af96; }
+  .card {
+    border-radius: 10px; background: var(--card); color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink); display: grid; place-items: center; touch-action: none;
+    font: 800 25px/1 Tektur, Lexend, sans-serif;
+  }
+  .card svg { width: 62%; height: 62%; }
+  .card.y b, .card.v b { font-size: 21px; margin: 5px 5px 0 0; }
+  .card.y { background: var(--yel); }
+  .card.v { background: var(--vio); color: #fff; }
+  .card.y::before, .card.v::before { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; background: currentColor; }
+  .card.y::before { border-radius: 50%; }
+  .card.v::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .card.at { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--coral); }
+  .bar-after::after, .bar-first > :first-child::after { content: ""; position: absolute; top: -2px; bottom: -4px; width: 4px; border-radius: 2px; background: var(--coral); right: -7px; z-index: 1; }
+  .bar-first > :first-child::after { right: auto; left: -7px; }
+  .card.now { transform: translateY(-5px); box-shadow: inset 0 0 0 2px var(--ink), 0 8px 0 var(--ink), 0 0 0 4px var(--yel); }
+  .card.skip { opacity: .45; }
+  .card.calling { box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink), 0 0 0 4px #7fd3cf; }
+  .card.bad { background: #ffd9d2; color: #8e1f10; box-shadow: inset 0 0 0 3px #d8412f, 0 3px 0 #8e1f10; }
+  .card.gone { opacity: .25; }
+  #ghost { position: fixed; left: 0; top: 0; width: 46px; z-index: 30; pointer-events: none; transform: translate(-50%, -70%) rotate(-4deg) scale(1.12); }
+
+  #pal { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .pcard { touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink); font-size: 14px; line-height: 1.1; }
+  .pcard > b { font: 800 26px/24px Tektur, Lexend, sans-serif; }
+  .pcard:hover, .tint:hover, .ctl:hover { background: #fff; }
+  .pcard:active, .ctl:active, #run:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--ink); }
+  #tints { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .tint { flex: 1; min-height: 44px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; }
+  .tint u { width: 13px; height: 13px; background: var(--ink); }
+  .tint.y { background: var(--yel); } .tint.y u { border-radius: 50%; }
+  .tint.v { background: var(--vio); color: #fff; } .tint.v u { background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .tint[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--coral); }
+  #ctls { display: flex; gap: 6px; }
+  .ctl, #run { height: 50px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 15px; padding: 0 11px; white-space: nowrap; }
+  #run { flex: 1; background: var(--coral); font: 800 20px Tektur, Lexend, sans-serif; }
+  #run:hover { background: #ff7564; }
+  #run svg, #step svg { fill: currentColor; stroke-width: 1.5; }
+  .ctl { min-width: 48px; }
+  #speed { min-width: 102px; }
+  .ctl:disabled { opacity: .45; cursor: default; }
+  #bread :focus-visible { outline-color: var(--coral2); }
+
+  @container (max-width: 362px) {
+    #step svg { display: none; }
+    #bread .ctl { min-width: 44px; padding: 0 9px; font-size: 14px; }
+    #bread #speed { min-width: 94px; }
+    #bread .pcard { font-size: 13px; padding: 0; }
+  }
+
+  @supports not (container-type: inline-size) { #step svg { display: none; } }
+
+  /* ---------- dialogs ---------- */
+  dialog { border: 0; padding: 24px 26px 26px; border-radius: 20px; width: min(420px, calc(100% - 28px)); background: var(--bread); color: var(--ink); text-align: center; box-shadow: 0 8px 0 var(--ink); }
+  dialog::backdrop { background: rgba(4, 38, 44, .62); }
+  dialog h2 { font-size: 30px; text-wrap: balance; }
+  dialog p { margin: 10px 0 0; text-wrap: balance; }
+  dialog .leds { gap: 14px; margin: 18px 0 6px; }
+  dialog .leds s { width: 34px; height: 34px; background: var(--socket); box-shadow: inset 0 0 0 3px #a99e83; }
+  dialog .leds s.on { background: var(--yel); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 6px rgba(255, 190, 30, .35); animation: lit .35s both; }
+  dialog .leds s:nth-child(2) { animation-delay: .22s; } dialog .leds s:nth-child(3) { animation-delay: .44s; }
+  @keyframes lit { from { background: var(--socket); transform: scale(.4); } }
+  .acts { display: grid; gap: 10px; margin-top: 20px; }
+  .acts button { min-height: 50px; border-radius: 12px; font-size: 17px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink); padding: 8px 14px; }
+  .acts .go { background: var(--coral); }
+
+  /* ---------- views ---------- */
+  [data-view=map] #bread, [data-view=pick] #bread, [data-view=level] #tags, [data-view=pick] #back, [data-view=pick] .in-level, [data-view=map] .in-level, [data-view=map] #who, [data-view=level] .in-pick { display: none; }
+  [data-view=pick] #bar { background: none; flex-wrap: wrap; justify-content: flex-end; padding: 14px 16px 0; }
+  [data-view=pick] #name { order: 5; flex: 1 0 100%; text-align: center; pointer-events: none; }
+  [data-view=pick] #name h1 { font-size: clamp(46px, 11vw, 92px); }
+  [data-view=pick] #name p { font-size: 18px; font-weight: 600; max-width: 34em; margin: 8px auto 0; text-wrap: balance; }
+  #who h2 { font-size: 24px; margin-top: 14px; }
+
+  @media (min-width: 700px) and (min-aspect-ratio: 11/10) {
+    #name h1 { font-size: 27px; }
+    #name p { font-size: 15px; }
+    #bar { padding: 12px 18px; }
+    [data-view=level] #app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(350px, 38vw, 480px); }
+    [data-view=level] #bar { grid-column: 1 / 3; }
+    #bread { grid-area: 2 / 2; align-self: center; margin: 16px 20px 16px 0; max-height: calc(100% - 32px); padding: 30px 18px 24px; gap: 16px; border-radius: 18px; background-position: 0 9px, 0 16px, 0 0; box-shadow: 0 5px 0 #a89c7e, 10px 18px 0 rgba(3, 47, 53, .35); }
+    .pcard { min-height: 74px; font-size: 15px; gap: 6px; }
+    .pcard svg { width: 28px; height: 28px; }
+  }
+  @media (min-width: 1000px) { [data-view=pick] #name { margin-top: -44px; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #bar { padding: 6px 10px; }
+    #name h1 { font-size: 21px; }
+    #name p { font-size: 13.5px; margin: 0; }
+    [data-view=level] #app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(316px, 41vw, 400px); }
+    [data-view=level] #bar { grid-column: 1; }
+    #bread { grid-area: 1 / 2 / 3 / 3; align-self: stretch; margin: 0; max-height: none; padding: 16px 12px 10px 14px; gap: 7px; border-radius: 0; background-position: 0 4px, 0 10px, 0 0; box-shadow: none; }
+    .slots { gap: 5px 4px; }
+    .rail h3 { font-size: 14px; padding-bottom: 3px; }
+    .rail h3 span, .rail h3 button, .rail h3 em { font-size: 13px; }
+    .pcard { min-height: 48px; font-size: 13px; gap: 2px; padding: 0; }
+    .pcard svg { width: 22px; height: 22px; }
+    .pcard > b { font-size: 23px; line-height: 22px; }
+    .tint { min-height: 40px; }
+    .ctl, #run { height: 44px; padding: 0 8px; }
+    .ctl { min-width: 44px; font-size: 14px; gap: 5px; }
+    #speed { min-width: 94px; }
+    #run { font-size: 18px; gap: 4px; }
+    .note { font-size: 14px; padding: 6px 12px; margin: 6px 10px; }
+    [data-view=pick] #bar { padding: 8px 12px 0; }
+    [data-view=pick] #name { margin-top: -44px; }
+    [data-view=pick] #name h1 { font-size: 32px; }
+    [data-view=pick] #name p { font-size: 14px; margin-top: 2px; }
+    #who h2 { font-size: 17px; margin-top: 4px; }
+  }
+  @media (orientation: landscape) and (max-height: 345px) {
+    [data-view=map] .lab i { display: none; }
+    #bread { padding: 14px 10px 6px 12px; gap: 5px; }
+    .card, .socket { height: 38px; min-height: 0; aspect-ratio: auto; }
+    .pcard { min-height: 42px; }
+    .tint { min-height: 34px; }
+    .ctl, #run { height: 40px; }
+  }
+  @media (max-width: 800px) { #hint span { display: none; } }
+  @media (max-width: 400px) { [data-view=map] #lang { display: none; } }
+  @media (max-width: 350px) {
+    #bar { gap: 5px; padding-inline: 8px; }
+    .tool { min-width: 40px; padding: 0 6px; }
+    #name h1 { font-size: 17px; }
+  }
+  @media (max-width: 420px) {
+    .ctl { padding: 0 8px; gap: 5px; font-size: 14px; }
+    .lab { padding-inline: 10px; }
+    .lab b { font-size: 17px; }
+  }
+  @media (max-height: 700px) and (max-aspect-ratio: 11/10) {
+    #bar { padding-block: 6px; }
+    #bread { gap: 7px; padding-bottom: 9px; }
+    #app { grid-template-rows: auto minmax(128px, 1fr) minmax(0, auto); }
+    .rail { padding-block: 1px 6px; }
+    .rail h3 { padding-bottom: 3px; font-size: 15px; }
+    .rail + .rail { margin-top: 1px; }
+    .slots.ten { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px 4px; }
+    .card, .socket { height: 42px; aspect-ratio: auto; }
+    .tint { min-height: 40px; }
+    .pcard { min-height: 48px; }
+    .ctl, #run { height: 44px; }
+    [data-view=pick] #name h1 { font-size: 38px; }
+    [data-view=pick] #name p { font-size: 15px; margin-top: 4px; }
+    #who h2 { font-size: 20px; margin-top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-view="pick">
+<div id="app">
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="tags"></div></div>
+  <header id="bar">
+    <button id="back" class="tool" type="button"></button>
+    <div id="name"><h1 id="title">Robot Bit</h1><p id="sub"></p><div id="who" class="in-pick"><h2></h2></div></div>
+    <span id="pins" class="tool in-level"></span>
+    <button id="hint" class="tool in-level" type="button"></button>
+    <button id="lang" class="tool in-pick" type="button"></button>
+    <button id="snd" class="tool" type="button"></button>
+  </header>
+  <p id="ruler" class="note in-level" aria-hidden="true"></p>
+  <p id="note" class="note" role="status" hidden></p>
+  <section id="bread">
+    <div id="rails"></div>
+    <div id="tints"></div>
+    <div id="pal"></div>
+    <div id="ctls">
+      <button id="run" type="button"></button>
+      <button id="step" class="ctl" type="button"></button>
+      <button id="speed" class="ctl" type="button" hidden></button>
+      <button id="undo" class="ctl" type="button"></button>
+      <button id="del" class="ctl" type="button"></button>
+    </div>
+  </section>
+</div>
+<dialog id="win"><h2></h2><div class="leds"></div><p></p><div class="acts"></div></dialog>
+<dialog id="ask"><h2></h2><p></p><div class="acts"></div></dialog>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id), root = document.body;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================ words */
+const WORDS = {
+  vi: {
+    pitch: 'Chiếc máy tính này hỏng rồi. Viết lệnh cho Bit để sửa từng bộ phận.',
+    who: 'Ai đang chơi?', bots: ['Bit đỏ', 'Bit xanh', 'Bit hồng', 'Bit đen'], fresh: 'Chưa chơi', lit: '{n}/18 đèn', last: 'Vừa chơi, {n}/18 đèn',
+    wipe: 'Chơi lại từ đầu', wipeAsk: 'Xóa phần chơi của {bot}?', wipeText: 'Các đèn và chương trình của {bot} sẽ mất. Những robot khác vẫn giữ nguyên.', wipeNo: 'Không, giữ lại', wipeYes: 'Xóa, chơi lại từ đầu',
+    map0: 'Chọn một bộ phận để sửa. Nên bắt đầu từ Nguồn điện.', mapN: 'Đã sửa {n} trên 5 bộ phận. Còn {m} nữa là máy chạy.',
+    map5: 'Máy chạy rồi! Nhưng nó quên hết mọi thứ. Thử sửa Bộ nhớ nhé?', map6: 'Máy đã nhớ ra tất cả. Lời đầu tiên của nó là: cảm ơn Bit!',
+    change: 'Đổi người chơi', toMap: 'Về bo mạch', hint: 'Gợi ý', hintN: 'Gợi ý {n}/{m}: ', soundOn: 'Bật tiếng', soundOff: 'Tắt tiếng', lang: 'English',
+    main: 'Hàng chính', pack: 'Gói A', of: '{n}/{m} thẻ', deep: 'đang mở {n} lần', clear: 'Xóa hết', restore: 'Trả về như cũ',
+    F: 'Tiến', L: 'Rẽ trái', R: 'Rẽ phải', X: 'Lặp lại', A: 'Gói A',
+    any: 'Mọi ô', y: 'Ô vàng', v: 'Ô tím', only: 'Chạy trên', onY: ', chỉ trên ô vàng', onV: ', chỉ trên ô tím',
+    run: 'Chạy', stop: 'Dừng', step: 'Từng thẻ', undo: 'Hoàn tác', del: 'Xóa thẻ', speed: 'Tốc độ', card: 'Thẻ {n}: {op}{c}',
+    fall: 'Thẻ {n}{r} đưa Bit ra khỏi đường nên bị chập điện. Sửa rồi chạy lại nhé.', inA: ' trong gói A',
+    out: 'Chạy hết thẻ rồi mà vẫn còn {n} viên pin.', loop: 'Bit cứ lặp mãi mà không lấy thêm được pin nào.', empty: 'Chưa có thẻ nào trong hàng chính. Chạm vào một thẻ bên dưới để thêm.', full: 'Hàng này chỉ chứa được {n} thẻ.', noA: 'Gói A đang trống, nên thẻ A chưa làm gì cả.', noCard: 'Đặt một thẻ hoặc chạm vào thẻ đã đặt, rồi mới chọn màu.',
+    did: 'Thẻ {n}{r}: {op}.', skipY: 'Bỏ qua thẻ {n}{r}, vì đây không phải ô vàng.', skipV: 'Bỏ qua thẻ {n}{r}, vì đây không phải ô tím.',
+    won: 'Sửa xong {part}!', used: 'Bạn dùng {n} thẻ.', least: 'Cách ngắn nhất chỉ cần {b} thẻ.', perfect: 'Không thể ngắn hơn được nữa!', next: 'Màn tiếp theo', shorter: 'Thử làm gọn hơn', again: 'Xem lại màn này', hard: 'Thử thách',
+    parts: {
+      power: ['Nguồn điện', 'Làm theo thứ tự', 'Xếp thẻ để Bit đi lấy hết pin, rồi bấm Chạy.', ['Tia sáng cho biết Bit đang nhìn về đâu. Thẻ Tiến đưa Bit đi một ô theo hướng đó.', 'Thẻ rẽ chỉ xoay Bit tại chỗ. Rẽ xong nhớ thêm thẻ Tiến.', 'Ba thẻ đầu là: Tiến, Tiến, Rẽ trái.']],
+      speaker: ['Loa', 'Tìm lỗi sai', 'Chương trình này sai 2 chỗ. Bấm Chạy xem Bit gặp chuyện ở đâu, rồi sửa.', ['Bấm Từng thẻ để xem Bit làm từng việc một.', 'Thẻ làm Bit chập điện chưa chắc là thẻ sai. Hãy xem cả thẻ ngay trước nó.', 'Đổi một thẻ Rẽ trái thành Rẽ phải, và thêm một thẻ Tiến còn thiếu.']],
+      fan: ['Quạt', 'Lặp lại', 'Bốn cánh quạt giống hệt nhau. Viết lệnh cho một cánh, rồi thêm thẻ Lặp lại.', ['Thẻ Lặp lại đưa Bit về thẻ đầu tiên của hàng để làm lại.', 'Một cánh có 3 cạnh, mỗi cạnh 2 ô. Hết cạnh nào thì rẽ ở góc đó.', 'Đi hết cạnh thứ ba, Bit rẽ trái sang cánh kế tiếp. Đó là lúc lặp lại.']],
+      screen: ['Màn hình', 'Nếu… thì…', 'Lần này màu ô báo chỗ rẽ. Đặt một thẻ rẽ, rồi chọn màu cho thẻ đó.', ['Thẻ vàng chỉ chạy khi Bit đứng trên ô vàng. Đứng ở ô khác, Bit bỏ qua thẻ đó.', 'Ở ô vàng, Bit cần rẽ trái. Còn ở ô tím thì sao?', 'Chỉ cần 4 thẻ: Tiến, một thẻ rẽ vàng, một thẻ rẽ tím và Lặp lại.']],
+      cpu: ['CPU', 'Chia nhỏ việc', 'Trong gói A, dạy Bit lấy pin ở một chân CPU. Rồi cho hàng chính gọi gói A nhiều lần.', ['Thẻ A chạy hết gói A rồi quay về hàng chính.', 'Gói A: tiến tới chân, rẽ vào lấy pin, quay đầu đi ra, rồi tiến thêm một ô.', 'Mỗi cạnh có 3 chân. Lấy xong 3 chân thì rẽ phải, rồi lặp lại cho cạnh sau.']],
+      memory: ['Bộ nhớ', 'Gói tự gọi mình', 'Các nhánh dài ngắn khác nhau. Làm sao để Bit nhớ đã vào bao xa mà quay ra?', ['Trong gói A có thể đặt thẻ A: gói tự gọi chính nó.', 'Mỗi lần gọi A, những thẻ còn lại phía sau được để dành. Gọi xong, Bit quay lại làm nốt.', 'Thử gói A gồm: Tiến, A tím, hai thẻ rẽ vàng, Tiến. Vào mấy bước thì ra đúng mấy bước.']]
+    }
+  },
+  en: {
+    pitch: 'This computer is broken. Write commands for Bit and repair it part by part.',
+    who: 'Who is playing?', bots: ['Red Bit', 'Blue Bit', 'Pink Bit', 'Black Bit'], fresh: 'Not played yet', lit: '{n}/18 lights', last: 'Played last, {n}/18 lights',
+    wipe: 'Start over', wipeAsk: 'Erase what {bot} has done?', wipeText: 'The lights and programs of {bot} will be lost. The other robots keep theirs.', wipeNo: 'No, keep it', wipeYes: 'Erase and start over',
+    map0: 'Pick a part to repair. Power is a good place to start.', mapN: '{n} of 5 parts repaired. {m} to go until it runs.',
+    map5: 'The computer runs! But it has forgotten everything. Can you repair its Memory?', map6: 'It remembers everything again. Its first words: thank you, Bit!',
+    change: 'Change player', toMap: 'Back to the board', hint: 'Hint', hintN: 'Hint {n}/{m}: ', soundOn: 'Sound on', soundOff: 'Sound off', lang: 'Tiếng Việt',
+    main: 'Main', pack: 'Pack A', of: '{n}/{m} cards', deep: 'open {n} times', clear: 'Clear all', restore: 'Restore',
+    F: 'Move', L: 'Left', R: 'Right', X: 'Repeat', A: 'Pack A',
+    any: 'Any tile', y: 'Yellow', v: 'Purple', only: 'Works on', onY: ', only on yellow', onV: ', only on purple',
+    run: 'Run', stop: 'Stop', step: 'One card', undo: 'Undo', del: 'Delete card', speed: 'Speed', card: 'Card {n}: {op}{c}',
+    fall: 'Card {n}{r} walked Bit off the path and into a short circuit. Fix it and run again.', inA: ' in pack A',
+    out: 'Out of cards. Batteries still on the board: {n}.', loop: 'Bit keeps repeating without finding another battery.', empty: 'There are no cards in Main yet. Tap a card below to add one.', full: 'This row only holds {n} cards.', noA: 'Pack A is empty, so the A card does nothing yet.', noCard: 'Add a card or tap one you placed, then give it a colour.',
+    did: 'Card {n}{r}: {op}.', skipY: 'Skips card {n}{r}, because this tile is not yellow.', skipV: 'Skips card {n}{r}, because this tile is not purple.',
+    won: '{part} repaired!', used: 'You used {n} cards.', least: 'The shortest way needs only {b}.', perfect: 'It cannot be done with fewer!', next: 'Next part', shorter: 'Try a shorter program', again: 'Look at this part again', hard: 'Challenge',
+    parts: {
+      power: ['Power', 'Steps in order', 'Line up cards so Bit collects every battery, then press Run.', ['The beam shows where Bit is looking. Move takes Bit one tile that way.', 'Left and Right only spin Bit on the spot. Add Move after them.', 'The first three cards are: Move, Move, Left.']],
+      speaker: ['Speaker', 'Find the bug', 'This program has 2 mistakes. Press Run, see where Bit gets into trouble, then fix it.', ['Press One card to watch Bit do one thing at a time.', 'The card that zaps Bit is not always the wrong one. Check the card just before it.', 'Change one Left into Right, and add the one Move that is missing.']],
+      fan: ['Fan', 'Repeat', 'All four blades are the same. Write the commands for one blade, then add Repeat.', ['Repeat sends Bit back to the first card of the row to do it all again.', 'A blade has 3 edges of 2 tiles each. Turn at the corner where an edge ends.', 'After the third edge, turn left onto the next blade. That is the moment to repeat.']],
+      screen: ['Screen', 'If… then…', 'This time the tile colours mark the turns. Place a turn card, then give that card a colour.', ['A yellow card only works while Bit stands on a yellow tile. On any other tile Bit skips it.', 'On yellow, Bit needs to turn left. What about purple?', 'Four cards are enough: Move, a yellow turn, a purple turn and Repeat.']],
+      cpu: ['CPU', 'Break it down', 'In pack A, teach Bit to fetch the battery from one CPU pin. Then let Main call pack A many times.', ['The A card runs all of pack A, then goes back to Main.', 'Pack A: move to the pin, turn in, take the battery, turn around and come out, then move once more.', 'Each side has 3 pins. After 3 pins turn right, then repeat for the next side.']],
+      memory: ['Memory', 'A pack that calls itself', 'Branches differ in length. How can Bit remember how far in it went?', ['Pack A may contain the A card: a pack that calls itself.', 'Each call to A puts the cards behind it on hold. When the call ends, Bit comes back to finish them.', 'Try pack A as: Move, purple A, two yellow turns, Move. As many steps out as in.']]
+    }
+  }
+};
+let lang = 'vi';
+const T = (k, v = {}) => WORDS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+const part = lv => { const [name, idea, goal, hints] = WORDS[lang].parts[lv.id]; return { name, idea, goal, hints }; };
+
+/* ============================================================ levels
+   . nothing   # tile   y yellow   v purple   * Y V the same with a battery
+   at: x, y, facing (0 up, 1 right, 2 down, 3 left)   max: cards in Main, in pack A
+   best: fewest cards that can solve it, found by trying every shorter program */
+const LEVELS = [
+  { id: 'power', ops: 'FLR', max: [10, 0], best: 7, at: [0, 0, 2], map: ['#.', '*.', '#*', '.#', '.*'], prop: [3.1, 1.1, 1.05], tag: 'PSU1' },
+  { id: 'speaker', ops: 'FLR', max: [14, 0], best: 12, at: [0, 2, 1], map: ['.*#*.', '.#.#.', '##.#*'], start: 'FLFFLFFRFLF', prop: [-1.9, 2, 1.1], tag: 'SPK1' },
+  { id: 'fan', ops: 'FLRX', max: [12, 0], best: 10, at: [2, 2, 0], map: ['..#*#..', '..#.#..', '###.###', '*.....*', '###.###', '..#.#..', '..#*#..'], prop: [3, 3, 1], tag: 'FAN1' },
+  { id: 'screen', ops: 'FLRX', max: [6, 0], best: 4, at: [6, 6, 0], map: ['....yY.', '...yvvy', '...#..#', '.Y#v..*', 'yv....#', 'Yv....#', '.y###*#'], prop: [.9, .9, .95], tag: 'LCD1' },
+  { id: 'cpu', ops: 'FLRXA', max: [8, 10], best: 13, at: [1, 1, 1], map: ['..*.*.*..', '.#######.', '*#.....#*', '.#.....#.', '*#.....#*', '.#.....#.', '*#.....#*', '.#######.', '..*.*.*..'], prop: [4, 4, 2.1], tag: 'U1' },
+  { id: 'memory', ops: 'FLRXA', max: [8, 8], best: 11, at: [0, 4, 1], map: ['......Y..', '..Y...v..', '..v...v.Y', '..v.Y.v.v', 'vvvvvvvvv'], prop: [0, 0, 1], tag: 'RAM1', hard: true }
+];
+for (const lv of LEVELS) {
+  lv.tiles = new Map(); lv.pins = [];
+  lv.map.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    lv.tiles.set(x + ',' + y, { x, y, c: ch === 'y' || ch === 'Y' ? 'y' : ch === 'v' || ch === 'V' ? 'v' : '' });
+    if ('*YV'.includes(ch)) lv.pins.push(x + ',' + y);
+  }));
+  lv.colours = [...new Set([...lv.tiles.values()].map(t => t.c))].filter(Boolean).sort().reverse();
+}
+const TOTAL = LEVELS.length * 3;
+
+/* ============================================================ the machine that runs a program
+   A program is [Main, pack A]; a card is {op, c}: F forward, L R turns, X back to the start of this row,
+   A run pack A and return. c is the tile colour the card works on, '' for any.
+   run() plays it all at once and returns every step, which the screen then acts out. */
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+function run(lv, prog) {
+  const left = new Set(lv.pins), seen = new Set(), ev = [], st = [{ r: 0, i: 0 }];
+  let [x, y, d] = lv.at, end = prog[0].length ? '' : 'empty';
+  while (!end) {
+    const f = st[st.length - 1], card = prog[f.r][f.i];
+    if (!card) { st.pop(); if (!st.length) end = 'out'; continue; }
+    const now = [x, y, d, left.size, ...st.map(s => s.r + ':' + s.i)].join();     // the same moment twice means forever
+    if (seen.has(now) || ev.length > 2500 || st.length > 250) { end = 'loop'; break; }
+    seen.add(now);
+    const e = { r: f.r, i: f.i, op: card.op, c: card.c, on: !card.c || card.c === lv.tiles.get(x + ',' + y).c, x, y, d, call: st.length > 1 ? st[0].i - 1 : -1, deep: st.length - 1 };
+    ev.push(e); f.i++;
+    if (!e.on) continue;
+    if (card.op === 'F') {
+      const k = x + DX[d] + ',' + (y + DY[d]);
+      if (!lv.tiles.has(k)) { e.fall = true; end = 'fall'; }
+      else { x += DX[d]; y += DY[d]; if (left.delete(k)) { e.got = k; if (!left.size) end = 'win'; } }
+    } else if (card.op === 'X') f.i = 0;
+    else if (card.op === 'A') {
+      const as = [x, y, d, left.size].join();                        // a pack opened again exactly as it was while still open never ends
+      if (st.some(s => s.as === as)) { end = 'loop'; break; }
+      st.push({ r: 1, i: 0, as });
+    }
+    else d = (d + (card.op === 'R' ? 1 : 3)) & 3;
+  }
+  return { ev, end, left: left.size };
+}
+const count = p => p[0].length + p[1].length;
+const lights = (lv, n) => n <= lv.best ? 3 : n <= lv.best + 2 ? 2 : 1;
+
+/* ============================================================ what is kept: on this device only, one part per robot */
+const KEY = 'robotBit1';
+const nobody = () => ({ parts: {} });
+let save = { lang: 'vi', sound: true, last: -1, bots: [nobody(), nobody(), nobody(), nobody()] };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && Array.isArray(s.bots)) save = { lang: s.lang === 'en' ? 'en' : 'vi', sound: s.sound !== false, last: s.bots[s.last] ? s.last : -1, bots: save.bots.map((b, i) => s.bots[i] && s.bots[i].parts ? { parts: s.bots[i].parts } : b) };
+} catch (e) { /* nothing saved, or saving is not allowed here */ }
+lang = save.lang;
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play on without saving */ } };
+let who = 0;
+const mine = (lv, b = who) => save.bots[b].parts[lv.id] ||= {};
+const litOf = (lv, b = who) => { const n = save.bots[b].parts[lv.id]?.best; return n > 0 ? lights(lv, n) : 0; };
+const litAll = b => LEVELS.reduce((n, lv) => n + litOf(lv, b), 0);
+/* cards are saved as text, "F" or "Fy", so an old or damaged save can be checked while reading it */
+const pack = prog => prog.map(r => r.map(c => c.op + c.c).join(' '));
+const unpack = (lv, s) => [0, 1].map(r => String(s?.[r] || '').split(' ').filter(w => /^[FLRXA][yv]?$/.test(w) && lv.ops.includes(w[0])).slice(0, lv.max[r]).map(w => ({ op: w[0], c: lv.colours.includes(w[1]) ? w[1] : '' })));
+
+/* ============================================================ sound */
+let ac = null;
+function beep(f, d = .08, at = 0, v = .07, type = 'triangle', to = f) {
+  if (!save.sound) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+    a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.0008, t + d);
+    o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) { /* no sound here */ }
+}
+const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349];
+const snd = {
+  F: () => beep(220, .07, 0, .05), L: () => beep(330, .05, 0, .035), R: () => beep(370, .05, 0, .035), X: () => beep(494, .07, 0, .045, 'triangle', 740), A: () => beep(392, .08, 0, .045, 'triangle', 587),
+  put: () => beep(660, .05, 0, .05, 'square'), del: () => beep(300, .07, 0, .05, 'square', 180), got: n => { beep(NOTES[n % 12], .12, 0, .08); beep(NOTES[n % 12] * 1.5, .16, .06, .05); },
+  zap: () => { for (let i = 0; i < 6; i++) beep(90 + Math.random() * 500, .05, i * .05, .06, 'sawtooth', 60); },
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => beep(f, .16, i * .1, .07, 'square'))
+};
+
+/* ============================================================ drawing kit: everything stands on one tilted board
+   x runs down-right, y runs down-left, z runs up; one unit is one tile. Light comes from the upper left. */
+const SQ = Math.SQRT1_2, FLAT = .6, UP = .82, TILE = .17, TAU = Math.PI * 2;
+const cv = $('cv'), screenG = cv.getContext('2d'), base = document.createElement('canvas'), baseG = base.getContext('2d');
+let g = screenG, W = 0, H = 0, dpr = 1, C = { s: 40, x: 0, y: 0 }, baseOld = true;
+const V = (x, y, z = 0) => [C.x + (x - y) * SQ * C.s, C.y + ((x + y) * SQ * FLAT - z * UP) * C.s];
+const inv = (sx, sy) => { const a = (sx - C.x) / (SQ * C.s), b = (sy - C.y) / (SQ * FLAT * C.s); return [(a + b) / 2, (b - a) / 2]; };
+const tones = new Map();
+function tone(hex, k) {                                              // k below 0 goes to ink, above 0 to white
+  k = Math.round(k * 50) / 50; const id = hex + k;
+  if (!tones.has(id)) { const n = parseInt(hex.slice(1), 16), to = k < 0 ? [8, 34, 42] : [255, 255, 250], m = Math.abs(k); tones.set(id, 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map((v, i) => Math.round(v + (to[i] - v) * m)) + ')'); }
+  return tones.get(id);
+}
+function poly(pts, fill) {
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fillStyle = g.strokeStyle = fill; g.lineWidth = .8; g.lineJoin = 'round'; g.fill(); g.stroke();
+}
+function line(pts, col, w) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(); }
+/* draw inside f as if on the floor at x,y,z (units are tiles), or on an upright face that runs along x or y */
+function flat(x, y, z, f, a = 0) { const p = V(x, y, z), k = SQ * C.s; g.save(); g.transform(k, k * FLAT, -k, k * FLAT, p[0], p[1]); if (a) g.rotate(a); f(); g.restore(); }
+function wall(x, y, z, alongY, f) { const p = V(x, y, z), k = SQ * C.s; g.save(); g.transform(alongY ? -k : k, k * FLAT, 0, UP * C.s, p[0], p[1]); f(); g.restore(); }
+function box(x, y, z, w, l, h, col, a = 0, top = .14) {
+  const c = Math.cos(a), s = Math.sin(a), q = [[-w, -l], [w, -l], [w, l], [-w, l]].map(([u, v]) => [x + (u * c - v * s) / 2, y + (u * s + v * c) / 2]);
+  [[s, -c], [c, s], [-s, c], [-c, -s]].forEach(([nx, ny], i) => { if (nx + ny > .001) { const p = q[i], r = q[i + 1 & 3]; poly([V(p[0], p[1], z), V(r[0], r[1], z), V(r[0], r[1], z + h), V(p[0], p[1], z + h)], tone(col, -.21 + .14 * (ny - nx))); } });
+  poly(q.map(p => V(p[0], p[1], z + h)), tone(col, top));
+}
+function can(x, y, z, r, h, col, top = .2) {
+  const [a, b] = V(x, y, z), [c, d] = V(x, y, z + h), rx = r * C.s, ry = rx * FLAT, gr = g.createLinearGradient(a - rx, 0, a + rx, 0);
+  gr.addColorStop(0, tone(col, .06)); gr.addColorStop(.3, tone(col, .3)); gr.addColorStop(.55, col); gr.addColorStop(1, tone(col, -.42));
+  g.beginPath(); g.moveTo(c - rx, d); g.lineTo(a - rx, b); g.ellipse(a, b, rx, ry, 0, Math.PI, 0, true); g.lineTo(c + rx, d); g.closePath(); g.fillStyle = gr; g.fill();
+  g.beginPath(); g.ellipse(c, d, rx, ry, 0, 0, TAU); g.fillStyle = tone(col, top); g.fill();
+}
+const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const disc = (r, col, x = 0, y = 0) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = col; g.fill(); };
+const pad = (n, r, col) => { round(-n / 2, -n / 2, n, n, r); g.fillStyle = col; g.fill(); };
+const words = (s, size, col, x = 0, y = 0) => { g.save(); g.translate(x, y); g.scale(size / 100, size / 100); g.font = '800 100px Tektur, Lexend, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, 0, 6); g.restore(); };
+function rng(n) { return () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- the board itself: traces, holes and small parts, kept clear of busy ground */
+function board(seed, busy) {
+  const r = rng(seed), gr = g.createLinearGradient(0, 0, W * .5, H);
+  gr.addColorStop(0, '#0b858c'); gr.addColorStop(.5, '#09797f'); gr.addColorStop(1, '#06656d');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const c = [inv(0, 0), inv(W, 0), inv(W, H), inv(0, H)], x0 = Math.min(...c.map(p => p[0])), x1 = Math.max(...c.map(p => p[0])), y0 = Math.min(...c.map(p => p[1])), y1 = Math.max(...c.map(p => p[1]));
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], many = Math.min(70, (x1 - x0) * (y1 - y0) / 6);
+  for (let i = 0; i < many; i++) {
+    let x = Math.round(x0 + r() * (x1 - x0)), y = Math.round(y0 + r() * (y1 - y0)), d = r() * 8 | 0; const twin = r() < .5, pts = [[x, y]];
+    for (let j = 0; j < 4; j++) { const n = 1 + r() * 4; x += D[d][0] * n; y += D[d][1] * n; pts.push([x, y]); d = (d + (r() < .5 ? 1 : 7)) & 7; }
+    for (let o = 0; o < (twin ? 2 : 1); o++) line(pts.map(p => V(p[0] + o * .2, p[1] + o * .2)), 'rgba(140,226,220,.17)', C.s * .055);
+    for (const p of [pts[0], pts[4]]) flat(p[0], p[1], 0, () => { disc(.13, 'rgba(242,182,60,.62)'); disc(.055, '#054048'); });
+  }
+  const free = (x, y, m) => !busy.some(b => Math.abs(b[0] - x) < (b[2] || .5) + m && Math.abs(b[1] - y) < (b[2] || .5) + m);
+  const small = [];
+  for (let i = 0; i < 90 && small.length < 26; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), [sx, sy] = V(x, y); if (sx < 0 || sy < F.y + C.s * .8 || sx > W || sy > H || !free(x, y, .75) || small.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.25)) continue; small.push([x, y, r() * 4 | 0, r() < .5]); }
+  small.sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(([x, y, k, turn]) => {
+    const a = turn ? Math.PI / 2 : 0;
+    flat(x + .1, y, 0, () => { g.globalAlpha = .28; pad(.62, .1, '#032f35'); });
+    if (k === 0) { box(x, y, 0, .62, .3, .16, '#e9e4d6', a); box(x, y, 0, .36, .31, .165, '#1a3138', a, .02); }        // resistor
+    else if (k === 1) { can(x, y, 0, .2, .34, '#c9d2d0', .35); flat(x, y, .34, () => disc(.1, '#9fb0ae')); }             // capacitor
+    else if (k === 2) { box(x, y, 0, .7, .52, .05, '#f2b63c', a); box(x, y, .03, .52, .52, .13, '#1a3138', a, .06); }    // chip
+    else { box(x, y, 0, .54, .3, .14, '#d9a066', a); box(x, y, 0, .3, .31, .145, '#b87f45', a); }                        // small capacitor
+  });
+}
+const CAP = { '': '#fbf6e6', y: '#ffcf33', v: '#7446f2' };
+function tile(x, y, c, size = 1) {
+  const n = .94 * size, px = 1 / (UP * C.s);
+  flat(x + .16, y + .02, 0, () => { g.globalAlpha = .34; pad(n, .18, '#032f35'); });
+  for (let z = 0; z < TILE * .5; z += px) flat(x, y, z, () => pad(n, .17, '#b37b1e'));
+  flat(x, y, TILE * .5, () => pad(n, .17, '#f2b63c'));
+  for (let z = TILE * .5; z < TILE; z += px) flat(x, y, z, () => pad(n * .88, .15, tone(CAP[c], -.3)));
+  flat(x, y, TILE, () => { pad(n * .88, .15, CAP[c]); if (c === 'y') disc(.2, 'rgba(16,38,44,.24)'); if (c === 'v') { g.beginPath(); g.moveTo(-.2, -.2); g.lineTo(.27, -.03); g.lineTo(-.03, .27); g.closePath(); g.fillStyle = 'rgba(255,255,255,.42)'; g.fill(); } });
+}
+function battery(x, y, t) {
+  const z = TILE + .1 + (calm ? 0 : .035 * Math.sin(t * 3 + x * 2 + y)), r = .155;
+  flat(x + .06, y, TILE, () => disc(.17, 'rgba(8,34,42,.3)'));
+  can(x, y, z, r, .25, '#ff5c48'); can(x, y, z + .25, r, .13, '#fff3dc', .5); can(x, y, z + .38, r * .42, .06, '#8fa3a3', .4);
+}
+
+/* ---------- Bit */
+const BOTS = [{ c: '#ff5c48', eye: '#fff2b8' }, { c: '#2f7dff', eye: '#d6f6ff' }, { c: '#ff8cc3', eye: '#ffffff' }, { c: '#33464e', eye: '#7dffcf' }];
+function robot(x, y, z, a, b, face = 'ok') {
+  const B = BOTS[b], c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c], front = s - c > .001, k = C.s;
+  [-1, 1].map(m => at(m * .2, 0)).sort((p, q) => p[0] + p[1] - q[0] - q[1]).forEach(p => box(p[0], p[1], z, .16, .54, .17, '#1c333a', a, .16));
+  box(x, y, z + .1, .32, .42, .25, B.c, a, .1);
+  const ears = [-1, 1].map(m => at(m * .3, .01)).sort((p, q) => p[0] + p[1] - q[0] - q[1]), ear = p => box(p[0], p[1], z + .46, .08, .17, .17, '#e9e4d6', a, .3);
+  ear(ears[0]); box(x, y, z + .37, .54, .46, .37, B.c, a, .24); ear(ears[1]);
+  const on = (u, v) => { const p = at(u * .27, front ? -.231 : .231); return V(p[0], p[1], z + .37 + v * .37); };
+  if (front) {
+    poly([on(-.84, .14), on(.84, .14), on(.84, .87), on(-.84, .87)], '#10262c');
+    const w = k * .045;
+    if (face === 'joy') for (const m of [-.38, .38]) line([on(m - .2, .4), on(m, .66), on(m + .2, .4)], B.eye, w);
+    else if (face === 'zap') for (const m of [-.38, .38]) { line([on(m - .17, .34), on(m + .17, .68)], B.eye, w); line([on(m - .17, .68), on(m + .17, .34)], B.eye, w); }
+    else { const h = face === 'blink' ? .04 : .17; for (const m of [-.38, .38]) poly([on(m - .15, .51 - h), on(m + .15, .51 - h), on(m + .15, .51 + h), on(m - .15, .51 + h)], B.eye); }
+  } else for (const v of [.32, .5, .68]) line([on(-.5, v), on(.5, v)], tone(B.c, -.42), k * .035);
+  const tip = (u, v, h) => { const p = at(u, v); return V(p[0], p[1], z + h); }, metal = '#dfe9e6', glow = face === 'zap' ? '#5b6f73' : '#ffcf33';
+  const ball = (p, r) => { g.beginPath(); g.arc(p[0], p[1], r * k, 0, TAU); g.fillStyle = glow; g.fill(); };
+  if (b === 1) for (const m of [-.15, .15]) { line([tip(m, 0, .74), tip(m * 1.5, 0, .9)], metal, k * .04); ball(tip(m * 1.5, 0, .91), .045); }
+  else if (b === 2) { line([tip(0, 0, .74), tip(0, 0, .84)], metal, k * .04); const p = tip(0, 0, .92); g.beginPath(); g.arc(p[0], p[1], k * .065, 0, TAU); g.strokeStyle = glow; g.lineWidth = k * .04; g.stroke(); }
+  else if (b === 3) { line([tip(.17, .1, .74), tip(.17, .1, 1.04)], metal, k * .035); ball(tip(.17, .1, 1.04), .04); }
+  else { line([tip(0, 0, .74), tip(0, 0, .93)], metal, k * .04); ball(tip(0, 0, .95), .06); }
+}
+
+/* ---------- the parts of the computer; the same drawing on the map and inside its own level */
+const BOLT = [[.1, -.46], [-.3, .08], [-.04, .08], [-.1, .46], [.3, -.08], [.04, -.08]];
+const shape = (pts, col, m = 1) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] * m, p[1] * m) : g.moveTo(p[0] * m, p[1] * m)); g.closePath(); g.fillStyle = col; g.fill(); };
+const heart = (m, col) => { g.beginPath(); g.moveTo(0, .42 * m); g.bezierCurveTo(-.62 * m, .02 * m, -.42 * m, -.5 * m, 0, -.16 * m); g.bezierCurveTo(.42 * m, -.5 * m, .62 * m, .02 * m, 0, .42 * m); g.fillStyle = col; g.fill(); };
+const shade = (x, y, w, l) => flat(x + .2, y, 0, () => { round(-w / 2, -l / 2, w, l, .1); g.fillStyle = 'rgba(3,47,53,.38)'; g.fill(); });
+const PARTS = {
+  power(x, y, k, on, t) {
+    shade(x, y, 1.9 * k, 1.35 * k); box(x, y, 0, 1.9 * k, 1.35 * k, .6 * k, '#e6e1d2');
+    wall(x - .95 * k, y + .675 * k, .6 * k, false, () => { for (let i = 0; i < 5; i++) { g.fillStyle = '#5d7275'; g.fillRect((.22 + i * .19) * k, .16 * k, .09 * k, .3 * k); } disc(.13 * k, on ? '#ffcf33' : '#5d7275', 1.55 * k, .3 * k); });
+    flat(x, y, .6 * k, () => { disc(.52 * k, on ? '#10262c' : '#c9c6b8'); shape(BOLT, on ? '#ffcf33' : '#8d9a99', k); });
+  },
+  speaker(x, y, k, on, t) {
+    shade(x, y, 1.7 * k, 1.7 * k); box(x, y, 0, 1.7 * k, 1.7 * k, .42 * k, '#1c333a');
+    const p = on && !calm ? .04 * Math.sin(t * 16) : 0;
+    flat(x, y, .42 * k, () => { disc(.72 * k, '#0e2329'); disc((.62 + p) * k, '#48656c'); disc((.44 + p) * k, '#2c484f'); disc(.2 * k, on ? '#ff5c48' : '#6d8286'); });
+    if (on) for (let i = 0; i < 3; i++) { const q = calm ? i / 3 + .2 : (t * .7 + i / 3) % 1; flat(x, y, (.45 + q * .9) * k, () => { g.beginPath(); g.arc(0, 0, (.5 + q * .55) * k, 0, TAU); g.strokeStyle = `rgba(243,251,247,${.75 * (1 - q)})`; g.lineWidth = .06 * k; g.stroke(); }); }
+  },
+  fan(x, y, k, on, t, inside) {
+    const spin = on && !calm ? t * (inside ? 7 : 9) : 0, col = on ? '#f3fbf7' : '#8db7b8';
+    if (inside) {                                                    // four long blades, just inside the path
+      const z = on ? .34 : .1;
+      flat(x, y, z, () => { for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); round(-.33, -2.32, .66, 2.1, .3); g.fillStyle = on ? 'rgba(243,251,247,.78)' : i & 1 ? '#6fa3a5' : '#7fb0b1'; g.fill(); round(-.33, -2.32, .22, 2.1, .1); g.fillStyle = 'rgba(8,34,42,.14)'; g.fill(); } }, spin);
+      can(x, y, 0, .4, z + .2, '#ff5c48'); return;
+    }
+    shade(x, y, 1.8 * k, 1.8 * k); box(x, y, 0, 1.8 * k, 1.8 * k, .38 * k, '#2b454d');
+    flat(x, y, .38 * k, () => { disc(.8 * k, '#0e2329'); for (let i = 0; i < 5; i++) { g.rotate(TAU / 5); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(.5 * k, -.1 * k, .6 * k, -.5 * k, .18 * k, -.76 * k); g.bezierCurveTo(-.05 * k, -.6 * k, -.12 * k, -.3 * k, 0, 0); g.fillStyle = col; g.fill(); } disc(.22 * k, '#ff5c48'); }, spin);
+  },
+  screen(x, y, k, on, t) {
+    shade(x, y, 1.9 * k, .8 * k); box(x, y, 0, .95 * k, .7 * k, .1 * k, '#cfd8d4'); box(x, y, .1 * k, .24 * k, .16 * k, .24 * k, '#a9b7b4');
+    box(x, y, .32 * k, 2.1 * k, .2 * k, 1.32 * k, '#1c333a');
+    wall(x - 1.05 * k, y + .1 * k, 1.64 * k, false, () => { g.fillStyle = on ? '#fff3dc' : '#35545c'; round(.1 * k, .1 * k, 1.9 * k, 1.12 * k, .07 * k); g.fill(); if (on) { g.translate(1.05 * k, .68 * k); heart((1 + (calm ? 0 : .09 * Math.sin(t * 5))) * k, '#ff5c48'); } else { g.fillStyle = '#476a72'; g.fillRect(.3 * k, .3 * k, .5 * k, .1 * k); } });
+  },
+  cpu(x, y, k, on, t, inside) {
+    const h = inside ? .24 : .3 * k, n = 2.1 * k;
+    if (!inside) { shade(x, y, n, n); for (let i = 0; i < 5; i++) { const o = (i - 2) * .38 * k; box(x + o, y, 0, .14 * k, n + .34 * k, .1 * k, '#f2b63c'); box(x, y + o, 0, n + .34 * k, .14 * k, .1 * k, '#f2b63c'); } }
+    box(x, y, inside ? 0 : .06 * k, n, n, h, '#1c333a', 0, .08);
+    flat(x, y, h + (inside ? 0 : .06 * k), () => {
+      round(-n * .36, -n * .36, n * .72, n * .72, n * .07); g.fillStyle = on ? '#ffcf33' : '#4b666d'; g.fill();
+      if (on) { g.rotate(-Math.PI / 4); g.scale(1, 1 / FLAT); g.strokeStyle = '#10262c'; g.lineWidth = n * .045; g.lineCap = 'round'; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * n * .13, -n * .03, n * .055, Math.PI, 0); g.stroke(); } g.beginPath(); g.arc(0, n * .035, n * .09, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
+      else words('CPU', n * .25, '#1c333a');
+    });
+  },
+  memory(x, y, k, on, t, inside) {
+    if (inside) {                                                    // black chips between the branches
+      [[1, 1.9, 1.5], [3, 1.7, 2.4], [5, 1.6, 2.5], [7, 1.9, 1.5]].forEach(([a, b, l], i) => { box(a, b, 0, .92, l + .16, .04, '#f2b63c'); box(a, b, .02, .7, l, .22, '#1c333a', 0, .08); flat(a, b, .24, () => { const lit = on && (calm || Math.sin(t * 6 - i * 1.2) > -.3); for (let q = -1; q < 2; q++) disc(.12, lit ? '#ffcf33' : '#48646b', 0, q * l * .27); }); });
+      return;
+    }
+    shade(x, y, 1.95 * k, 1.5 * k);
+    for (let i = 0; i < 3; i++) {
+      const v = y + (i - 1) * .5 * k; box(x, v, 0, 2 * k, .3 * k, .14 * k, '#1c333a'); box(x, v, .1 * k, 1.8 * k, .1 * k, .82 * k, '#7446f2');
+      wall(x - .9 * k, v + .05 * k, .92 * k, false, () => { for (let q = 0; q < 4; q++) { g.fillStyle = '#10262c'; g.fillRect((.13 + q * .41) * k, .16 * k, .3 * k, .42 * k); disc(.05 * k, on && (calm || Math.sin(t * 7 - q - i * 2) > 0) ? '#ffcf33' : '#4a2ea6', (.28 + q * .41) * k, .72 * k); } });
+    }
+  }
+};
+
+/* ============================================================ which screen, and where things stand on it */
+let view = 'pick', cur = 0, spots = [], hot = -1, t0 = 0, tight = false, F = { x: 0, y: 0, w: 1, h: 1 };
+const L = () => LEVELS[cur];
+function grid(cols, rows, order, wide, tall, mid, foot) {              // spots for the robots or the parts; foot is the room for names
+  const cw = F.w / cols, ch = F.h / rows, s = Math.max(20, Math.min(cw / wide, (ch - foot) / tall)), high = s * tall + foot; C = { s, x: W / 2, y: H / 2 };
+  return order.map(n => { const left = F.x + n % cols * cw, cx = left + cw / 2, top = F.y + (n / cols | 0) * ch + (ch - high) / 2, [x, y] = inv(cx, top + s * tall * mid); return { x, y, cx, left, top, cw, high }; });
+}
+function place() {
+  const r = $('stage').getBoundingClientRect(), b = $('bar').getBoundingClientRect(), p = $('bread').getBoundingClientRect(); if (!r.width || !r.height) return;
+  dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+  for (const c of [cv, base]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const beside = p.width && p.left > W * .4, wide = W / H > 1.05;
+  F = { x: 0, y: b.bottom, w: beside ? p.left : W, h: (p.width && !beside ? p.top : H) - b.bottom };
+  tight = view === 'level' && !beside && F.h < 300;
+  if (view === 'pick') spots = wide ? grid(4, 1, [0, 1, 2, 3], 1.42, 1.6, .69, 106) : grid(2, 2, [0, 1, 2, 3], 1.42, 1.6, .69, 100);
+  else if (view === 'map') spots = wide ? grid(3, 2, [0, 1, 2, 5, 4, 3], 3.5, 2.5, .61, H < 346 ? 66 : 84) : grid(2, 3, [0, 1, 3, 2, 4, 5], 3.4, 2.5, .61, 84);
+  else {
+    const lv = L(), at = [...lv.tiles.values()], xs = at.map(p => (p.x - p.y) * SQ), ys = at.map(p => (p.x + p.y) * SQ * FLAT), [px, py, pk] = lv.prop;
+    if (!['fan', 'cpu', 'memory'].includes(lv.id)) { xs.push((px - py) * SQ - 1.2 * pk, (px - py) * SQ + 1.2 * pk); ys.push((px + py) * SQ * FLAT - .7 * pk, (px + py) * SQ * FLAT + .7 * pk); }
+    const a = Math.min(...xs) - 1, b = Math.max(...xs) + 1, c = Math.min(...ys) - 1.15, d = Math.max(...ys) + .65, top = tight ? 0 : Math.min(F.h * .34, $('ruler').offsetHeight + 14);
+    const s = Math.min(F.w / (b - a), (F.h - top) / (d - c), 112); C = { s, x: F.x + F.w / 2 - s * (a + b) / 2, y: F.y + top + (F.h - top) / 2 - s * (c + d) / 2 };
+  }
+  baseOld = true; if (view !== 'level') tags();
+}
+const route = (a, b) => { const m = (a.x + b.x) / 2; return [V(a.x, a.y), V(m, a.y), V(m, b.y), V(b.x, b.y)]; };
+function paintBase() {
+  g = baseG; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1;
+  if (view === 'pick') {
+    board(5, spots.map(p => [p.x, p.y, 1]));
+    const end = F.y + 24, dim = g.createLinearGradient(0, 0, 0, end);   // darker behind the words
+    dim.addColorStop(0, 'rgba(4,52,60,.62)'); dim.addColorStop(.7, 'rgba(4,52,60,.55)'); dim.addColorStop(1, 'rgba(4,52,60,0)'); g.fillStyle = dim; g.fillRect(0, 0, W, end);
+    spots.forEach(p => tile(p.x, p.y, '', .98));
+  }
+  else if (view === 'map') {
+    board(11, spots.map(p => [p.x, p.y, 1.5]));
+    for (let i = 0; i < 5; i++) { const p = route(spots[i], spots[i + 1]); line(p, '#054048', C.s * .2); line(p, '#c08a2c', C.s * .11); }
+    spots.forEach((p, i) => flat(p.x, p.y, 0, () => { round(-1.22, -1.22, 2.44, 2.44, .22); g.strokeStyle = 'rgba(243,251,247,.75)'; g.lineWidth = .045; g.stroke(); words(LEVELS[i].tag, .24, 'rgba(243,251,247,.9)', -.82, 1.06); }));
+  } else {
+    const lv = L(), at = [...lv.tiles.values()];
+    board(20 + cur, at.map(p => [p.x, p.y]).concat([[lv.prop[0], lv.prop[1], 1.1 * lv.prop[2]]], lv.id === 'screen' ? [[2, 4.5, 1.5], [4.5, 2, 1.5], [4.5, 4.5, 1]] : lv.id === 'fan' ? [[3, 3, 2.5]] : []));
+    at.sort((a, b) => a.x + a.y - b.x - b.y).forEach(p => tile(p.x, p.y, p.c));
+    const [x, y, d] = lv.at; flat(x, y, TILE, () => { g.beginPath(); g.arc(0, 0, .25, 0, TAU); g.strokeStyle = 'rgba(16,38,44,.5)'; g.lineWidth = .045; g.stroke(); shape([[-.1, .08], [0, -.13], [.1, .08]], 'rgba(16,38,44,.5)'); }, d * Math.PI / 2);
+  }
+  g = screenG; baseOld = false;
+}
+
+/* ============================================================ playing a program back */
+let prog = [[], []], caret = { r: 0, i: 0 }, past = [], play = null, rest = null, taken = new Set(), bad = null, speed = 1, fx = [], winAt = 0, endAt = -1;
+const TIME = { F: 360, L: 280, R: 280, X: 170, A: 210 };
+function start(mode) {
+  const res = run(L(), prog);
+  if (res.end === 'empty') { moveTo(0, 0); say(T('empty'), 'bad'); snd.del(); return; }
+  taken = new Set(); bad = null; rest = null; winAt = 0; fx = [];
+  play = { ...res, k: 0, p: 0, mode, wait: false }; rails(); mark(); controls();
+  if (mode === 'run') say('');
+}
+function halt() { if (!play && !rest) return; play = null; rest = null; bad = null; taken = new Set(); winAt = 0; fx = []; rails(); controls(); pins(); settle(); }
+function mark() {                                                    // light up the card being acted out
+  document.querySelectorAll('#rails .now, #rails .calling, #rails .skip').forEach(e => e.classList.remove('now', 'calling', 'skip'));
+  const e = play && play.ev[play.k], em = document.querySelector('#rails em'); if (em) { em.hidden = !e || !e.deep; em.textContent = e ? T('deep', { n: e.deep }) : ''; }
+  if (!e) return;
+  const at = (r, i) => document.querySelector(`#rails .card[data-r="${r}"][data-i="${i}"]`), c = at(e.r, e.i);
+  c?.classList.add('now'); if (!e.on) c?.classList.add('skip'); if (e.call >= 0) at(0, e.call)?.classList.add('calling');
+  if (play.mode === 'step') say(T(e.on ? 'did' : e.c === 'y' ? 'skipY' : 'skipV', { n: e.i + 1, r: e.r ? T('inA') : '', op: T(e.op) }), 'step');
+}
+function advance(ms) {
+  if (!play || play.wait) return;
+  const e = play.ev[play.k], ramp = play.mode === 'run' ? Math.max(.42, 1 - Math.max(0, play.k - 18) / 60) : 1;
+  play.p += ms / ((e.on ? TIME[e.op] : 130) * ramp / speed);
+  if (play.p === 0 || !e.heard) { e.heard = true; if (e.on && !e.fall) snd[e.op](); }
+  while (play && play.p >= 1) {
+    const d = play.ev[play.k];
+    if (d.got) { taken.add(d.got); snd.got(taken.size - 1); burst(d.got); pins(); }
+    if (play.k === play.ev.length - 1) return finish();
+    play.k++; play.p -= 1; if (play.p > 1) play.p = .99; mark();
+    if (play.mode === 'step') { play.p = 0; play.wait = true; controls(); }
+  }
+}
+function finish() {
+  const { ev, end, left } = play, e = ev[ev.length - 1]; rest = pose(1); play = null; endAt = t0;
+  if (end === 'win') {
+    rest.face = 'joy'; winAt = t0; snd.win(); mark(); controls();
+    const lv = L(), n = count(prog), m = mine(lv); if (!m.best || n < m.best) m.best = n; keep();
+    setTimeout(() => { if (winAt && view === 'level' && L() === lv) celebrate(lv, n); }, calm ? 300 : 1500); return;
+  }
+  if (end === 'fall') { rest.face = 'zap'; rest.zap = t0; bad = { r: e.r, i: e.i }; snd.zap(); say(T('fall', { n: e.i + 1, r: e.r ? T('inA') : '' }), 'bad'); }
+  else { snd.del(); say(end === 'out' ? T(prog[0].some(c => c.op === 'A') && !prog[1].length ? 'noA' : 'out', { n: left }) : T('loop'), 'bad'); }
+  rails(); controls();
+}
+const ease = p => calm ? (p < .5 ? 0 : 1) : p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2;
+function pose(p = play ? play.p : 0) {
+  if (!play) { if (rest) return rest; const [x, y, d] = L().at; return { x, y, z: TILE, a: d * Math.PI / 2, face: 'ok' }; }
+  const e = play.ev[play.k], q = play.wait ? 0 : ease(Math.min(1, p)), o = { x: e.x, y: e.y, z: TILE, a: e.d * Math.PI / 2, face: 'ok' };
+  if (!e.on) return o;
+  if (e.op === 'F') { const far = e.fall ? .78 : 1; o.x += DX[e.d] * q * far; o.y += DY[e.d] * q * far; o.z += e.fall ? -TILE * Math.max(0, q * 2 - 1) : calm ? 0 : .06 * Math.sin(q * Math.PI); }
+  else if (e.op === 'L' || e.op === 'R') o.a += (e.op === 'R' ? 1 : -1) * q * Math.PI / 2;
+  return o;
+}
+function burst(k) { if (calm) return; const [x, y] = k.split(',').map(Number); for (let i = 0; i < 9; i++) fx.push({ x, y, z: .5, vx: Math.cos(i * .7) * 1.5, vy: Math.sin(i * .7) * 1.5, vz: 2.4 + (i % 3) * .5, t: t0, c: i & 1 ? '#ffcf33' : '#fff3dc' }); }
+
+/* ============================================================ one picture of the current moment */
+function draw(t) {
+  if (!W) return;
+  if (baseOld) paintBase();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.drawImage(base, 0, 0, W, H);
+  const still = calm ? 0 : t;
+  if (view === 'pick') {
+    spots.forEach((p, i) => { const up = hot === i && !calm ? Math.abs(Math.sin(t * 7)) * .16 : 0; flat(p.x + .1, p.y, TILE, () => disc(.34 - up * .5, 'rgba(8,34,42,.28)')); robot(p.x, p.y, TILE + up, Math.PI * .75 + (calm ? 0 : .3 * Math.sin(t * .9 + i * 1.7)), i, hot === i ? 'joy' : !calm && Math.sin(t * 1.4 + i * 2.1) > .985 ? 'blink' : 'ok'); });
+    return;
+  }
+  if (view === 'map') {
+    const done = LEVELS.map(lv => litOf(lv) > 0);
+    for (let i = 0; i < 5; i++) if (done[i]) { const p = route(spots[i], spots[i + 1]); line(p, '#ffcf33', C.s * .11); g.setLineDash([C.s * .14, C.s * .5]); g.lineDashOffset = -still * C.s * .9; line(p, '#fffbe8', C.s * .11); g.setLineDash([]); }
+    spots.map((p, i) => [p, i]).sort((a, b) => a[0].x + a[0].y - b[0].x - b[0].y).forEach(([p, i]) => PARTS[LEVELS[i].id](p.x, p.y, LEVELS[i].id === 'cpu' ? .8 : 1, done[i], still));
+    return;
+  }
+  const lv = L(), [px, py, pk] = lv.prop, inside = ['fan', 'cpu', 'memory'].includes(lv.id), p = pose(), fixed = winAt > 0;
+  if (fixed) for (const q of lv.tiles.values()) { const d = Math.hypot(q.x - p.x, q.y - p.y), w = Math.max(0, 1 - Math.abs((t - winAt) * 7 - d) / 1.8); if (w > 0) flat(q.x, q.y, TILE, () => { g.globalAlpha = w * .8; pad(.83, .15, '#fffbe0'); }); }
+  if (lv.id === 'screen' && fixed) { const e = Math.min(1, (t - winAt) * 1.4); g.globalAlpha = e * .9; poly([[1.5, 3.5], [3.5, 3.5], [3.5, 1.5], [5.38, 1.5], [5.38, 5.38], [1.5, 5.38]].map(q => V(q[0], q[1])), '#ff5c48'); g.globalAlpha = 1; }
+  PARTS[lv.id](px, py, pk, fixed, still, inside);
+  if (!play?.ev[play.k]?.fall && !p.zap && !fixed) {                 // the beam shows where Bit is looking
+    const c = Math.cos(p.a), s = Math.sin(p.a), at = (u, v) => V(p.x + u * c - v * s, p.y + u * s + v * c, TILE + .01), a = at(0, -.3), b = at(0, -1.4), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);
+    gr.addColorStop(0, 'rgba(255,240,150,.95)'); gr.addColorStop(1, 'rgba(255,240,150,0)');
+    g.beginPath(); [at(-.14, -.28), at(.14, -.28), at(.42, -1.4), at(-.42, -1.4)].forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = gr; g.fill();
+  }
+  const all = lv.pins.filter(k => !taken.has(k)).map(k => { const [x, y] = k.split(',').map(Number); return [x + y, () => battery(x, y, t)]; });
+  all.push([p.x + p.y + .01, () => {
+    const hop = fixed && !calm ? Math.abs(Math.sin((t - winAt) * 6)) * .3 * Math.max(0, 1 - (t - winAt) / 1.6) : 0, spin = fixed && !calm ? Math.min(1, (t - winAt) / 1.1) ** .6 * TAU + (Math.PI * .75 - p.a) * Math.min(1, (t - winAt) / 1.1) : 0;
+    const z = p.zap && !calm && t - p.zap < .5 ? .03 * Math.sin(t * 90) : 0;
+    flat(p.x + .08, p.y, p.zap ? 0 : TILE, () => disc(.32 - hop * .3, 'rgba(8,34,42,.3)'));
+    robot(p.x, p.y, p.z + hop + z, p.a + spin, who, p.face === 'ok' && !calm && Math.sin(t * 1.4) > .985 ? 'blink' : p.face);
+    if (p.zap && t - p.zap < .8 && !calm) for (let i = 0; i < 5; i++) { let q = V(p.x, p.y, .3); const pts = [q]; for (let j = 1; j < 5; j++) pts.push(q = [q[0] + (Math.random() - .5) * C.s * .55 + Math.cos(i * 1.26) * C.s * .16, q[1] + (Math.random() - .5) * C.s * .4 + Math.sin(i * 1.26) * C.s * .13]); line(pts, i & 1 ? '#fffbe0' : '#ffcf33', C.s * .045); }
+  }]);
+  all.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
+  fx = fx.filter(f => t - f.t < .7);
+  for (const f of fx) { const q = t - f.t, s = V(f.x + f.vx * q * .5, f.y + f.vy * q * .5, f.z + f.vz * q - 4.2 * q * q); g.globalAlpha = 1 - q / .7; g.beginPath(); g.arc(s[0], s[1], C.s * .055, 0, TAU); g.fillStyle = f.c; g.fill(); g.globalAlpha = 1; }
+}
+let before = 0;
+function frame(now) { const ms = Math.min(60, now - before); before = now; t0 = now / 1000; if (view === 'level') advance(ms); draw(t0); requestAnimationFrame(frame); }
+
+/* ============================================================ icons and small pieces of page */
+const ICON = {
+  F: '<path d="M12 20V4.5M5.5 11 12 4.5l6.5 6.5"/>', L: '<path d="M18.5 20v-6a5 5 0 0 0-5-5H5M10 3.8 4.8 9l5.2 5.2"/>', R: '<path d="M5.500 20v-6a5 5 0 0 1 5-5H19M14 3.800 19.200 9 14 14.200"/>',
+  X: '<path d="m17 2.500 4 3.800-4 3.800M3 11.500V10a3.700 3.700 0 0 1 3.700-3.700H21M7 21.500l-4-3.800 4-3.800M21 12.500V14a3.700 3.700 0 0 1-3.700 3.700H3"/>',
+  run: '<path d="M7 4.500v15l12-7.500z"/>', stop: '<path d="M6.500 6.500h11v11h-11z"/>', step: '<path d="M5 5v14l9.500-7zM18.500 5v14"/>', undo: '<path d="M8.500 14.500 3.500 9.500l5-5M4 9.500h10.500a5.200 5.200 0 0 1 0 10.400H11"/>', del: '<path d="M21 5H9.500L3 12l6.500 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17 9.500l-5 5M12 9.500l5 5"/>',
+  back: '<path d="m14.500 5-7 7 7 7"/>', hint: '<path d="M9.500 18.500h5M10.500 21.500h3M12 2.500a6.500 6.500 0 0 0-3.800 11.800c.7.5 1.100 1.300 1.200 2.200h5.200c.1-.9.5-1.700 1.200-2.200A6.500 6.500 0 0 0 12 2.500z"/>',
+  loud: '<path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4.200 4.200 0 0 1 0 6M17.800 6.200a8.200 8.200 0 0 1 0 11.600"/>', mute: '<path d="M11 5 6.500 9H3v6h3.500L11 19zM16 9.500l5 5M21 9.500l-5 5"/>'
+};
+const ico = n => n === 'A' ? '<b>A</b>' : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const leds = n => `<span class="leds">${[1, 2, 3].map(i => `<s${i <= n ? ' class="on"' : ''}></s>`).join('')}</span>`;
+let noteIs = '';                                                     // goal, bad, hint or step
+function say(s, is = 'goal') { const n = $('note'); n.hidden = !s; n.textContent = s; n.classList.toggle('bad', is === 'bad'); noteIs = s ? is : ''; }
+const settle = () => { if (noteIs !== 'hint') say(tight ? '' : part(L()).goal); };   // a hint stays while cards are placed
+function pins() { const all = L().pins.length; $('pins').innerHTML = `<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M5.500 1h5v3h2.500a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2.500z"/></svg>${taken.size}/${all}`; }
+
+function tags() {
+  const small = W < 700;
+  $('tags').innerHTML = view === 'pick'
+    ? spots.map((p, i) => { const n = litAll(i), old = Object.keys(save.bots[i].parts).length > 0; return `<button class="tag" type="button" data-bot="${i}" style="left:${p.left + 6}px;top:${p.top}px;width:${p.cw - 12}px;height:${p.high - 40}px"><span class="lab"><b>${WORDS[lang].bots[i]}</b><i>${old ? T(save.last === i && !small ? 'last' : 'lit', { n }) : T('fresh')}</i></span></button>` + (old ? `<button class="wipe" type="button" data-wipe="${i}" style="left:${p.cx}px;top:${p.top + p.high - 38}px">${T('wipe')}</button>` : ''); }).join('')
+    : spots.map((p, i) => { const lv = LEVELS[i], q = part(lv), n = litOf(lv), next = LEVELS.findIndex(l => !litOf(l)) === i; return `<button class="tag${next ? ' next' : ''}" type="button" data-level="${i}" style="left:${p.left + 4}px;top:${p.top}px;width:${p.cw - 8}px;height:${p.high}px"><span class="lab"><b>${q.name}</b><i>${lv.hard && !small ? T('hard') + ': ' + q.idea.toLowerCase() : q.idea}</i>${leds(n)}</span></button>`; }).join('');
+}
+function chrome() {                                                  // everything with words on it
+  document.documentElement.lang = lang;
+  const lv = L(), p = part(lv), inLevel = view === 'level', main = LEVELS.slice(0, 5).filter(l => litOf(l)).length;
+  $('title').textContent = inLevel ? p.name : 'Robot Bit';
+  $('sub').textContent = inLevel ? p.idea : view === 'pick' ? T('pitch') : main === 5 ? T(litOf(LEVELS[5]) ? 'map6' : 'map5') : main ? T('mapN', { n: main, m: 5 - main }) : T('map0');
+  $('who').firstElementChild.textContent = T('who');
+  const set = (id, icon, label, text = '') => { const b = $(id); b.innerHTML = ico(icon) + (text ? `<span>${text}</span>` : ''); b.setAttribute('aria-label', label); b.title = label; };
+  set('back', 'back', T(inLevel ? 'toMap' : 'change')); set('hint', 'hint', T('hint'), T('hint')); set('snd', save.sound ? 'loud' : 'mute', T(save.sound ? 'soundOff' : 'soundOn'));
+  $('lang').textContent = T('lang');
+  if (inLevel) { $('ruler').textContent = [p.goal, T('fall', { n: 10 })].sort((a, b) => b.length - a.length)[0]; pins(); palette(); rails(); controls(); }
+}
+
+/* ============================================================ the breadboard: building a program
+   It works like a line of text. The caret sits after the picked card; new cards go in there. */
+function rails() {
+  const lv = L(), inside = $('rails').contains(document.activeElement);
+  $('rails').innerHTML = [0, 1].filter(r => lv.max[r]).map(r => {
+    const row = prog[r], here = caret.r === r && !play;
+    return `<div class="rail${caret.r === r ? ' on' : ''}" data-r="${r}"><h3>${T(r ? 'pack' : 'main')} <span>${T('of', { n: row.length, m: lv.max[r] })}</span>${r ? '<em hidden></em>' : `<button type="button" id="reset">${T(lv.start ? 'restore' : 'clear')}</button>`}</h3><div class="slots${lv.max[r] === 10 ? ' ten' : ''}${here && !caret.i ? ' bar-first' : ''}">` +
+      row.map((c, i) => `<button type="button" class="card ${c.c}${here && caret.i === i + 1 ? ' at bar-after' : ''}${bad && bad.r === r && bad.i === i ? ' bad' : ''}" data-r="${r}" data-i="${i}" aria-label="${T('card', { n: i + 1, op: T(c.op), c: c.c ? T(c.c === 'y' ? 'onY' : 'onV') : '' })}">${ico(c.op)}</button>`).join('') +
+      '<span class="socket"></span>'.repeat(lv.max[r] - row.length) + '</div></div>';
+  }).join('');
+  if (inside) document.querySelector('#rails .at')?.focus({ preventScroll: true });
+  tintsNow();
+}
+function palette() { $('pal').innerHTML = [...L().ops].map(o => `<button type="button" class="pcard" data-op="${o}" title="${T(o)} (${{ F: '↑', L: '←', R: '→', X: 'R', A: 'A' }[o]})">${ico(o)}<span>${T(o)}</span></button>`).join(''); }
+function tintsNow() {
+  const lv = L(), box = $('tints'), c = prog[caret.r][caret.i - 1]; box.hidden = !lv.colours.length; if (box.hidden) return;
+  box.innerHTML = ['', ...lv.colours.slice().sort((a, b) => a < b ? 1 : -1)].map(k => `<button type="button" class="tint ${k}" data-c="${k}" aria-pressed="${!!c && c.c === k}">${k ? '<u></u>' : ''}${T(k || 'any')}</button>`).join('');
+}
+function controls() {
+  const going = play && play.mode === 'run', b = $('run');
+  b.innerHTML = ico(going ? 'stop' : 'run') + `<span>${T(going ? 'stop' : 'run')}</span>`;
+  const set = (id, icon, label, text = '') => { const e = $(id); e.innerHTML = (icon ? ico(icon) : '') + (text ? `<span>${text}</span>` : ''); e.setAttribute('aria-label', label); e.title = label; };
+  set('step', 'step', T('step'), T('step')); set('undo', 'undo', T('undo')); set('del', 'del', T('del'));
+  $('speed').textContent = T('speed') + ' ×' + speed; $('speed').hidden = !going; $('undo').hidden = $('del').hidden = !!going;
+  $('undo').disabled = !past.length; $('del').disabled = !caret.i;
+}
+const copy = p => p.map(r => r.map(c => ({ ...c })));
+function edit(f) {                                                   // every change goes through here, so it can be undone and is kept
+  const was = { p: copy(prog), c: { ...caret } }; if (f() === false) return;
+  past.push(was); if (past.length > 200) past.shift();
+  play = null; rest = null; bad = null; winAt = 0; taken = new Set(); mine(L()).prog = pack(prog); keep(); pins(); settle(); rails(); controls();
+}
+function put(op, r = caret.r, i = caret.i, c = '') {
+  if (prog[r].length >= L().max[r]) { halt(); say(T('full', { n: L().max[r] }), 'bad'); snd.del(); return; }
+  edit(() => { prog[r].splice(i, 0, { op, c }); caret = { r, i: i + 1 }; snd.put(); });
+}
+const drop = () => { if (caret.i) edit(() => { prog[caret.r].splice(--caret.i, 1); snd.del(); }); };
+function paintCard(c) { const card = prog[caret.r][caret.i - 1]; if (!card) { halt(); say(T('noCard'), 'bad'); return; } if (!L().colours.includes(c)) c = ''; if (card.c !== c) edit(() => { card.c = c; snd.put(); }); else halt(); }
+function undo() { const u = past.pop(); if (!u) return; play = null; rest = null; bad = null; winAt = 0; taken = new Set(); prog = u.p; caret = u.c; mine(L()).prog = pack(prog); keep(); snd.del(); pins(); settle(); rails(); controls(); }
+function moveTo(r, i) { halt(); caret = { r, i }; rails(); controls(); }
+
+/* ============================================================ moving between screens */
+let tip = -1;
+function show(v, i = cur) {
+  view = v; cur = i; play = null; rest = null; bad = null; winAt = 0; taken = new Set(); fx = []; hot = -1; tip = -1; root.dataset.view = v;
+  if (v === 'level') {
+    const lv = L(), kept = mine(lv).prog; prog = unpack(lv, kept || [[...(lv.start || '')].join(' '), '']); past = []; caret = lv.max[1] && !prog[1].length ? { r: 1, i: 0 } : { r: 0, i: prog[0].length };
+    say(part(lv).goal);
+  } else say('');
+  chrome(); place();
+}
+function celebrate(lv, n) {
+  const d = $('win'), k = lights(lv, n), p = part(lv), last = cur === LEVELS.length - 1; if (d.open) return;
+  d.querySelector('h2').textContent = T('won', { part: p.name }); d.querySelector('.leds').innerHTML = [1, 2, 3].map(i => `<s${i <= k ? ' class="on"' : ''}></s>`).join('');
+  d.querySelector('p').textContent = T('used', { n }) + ' ' + (k === 3 ? T('perfect') : T('least', { b: lv.best }));
+  const next = last || (cur === 4 && !litOf(LEVELS[5])) ? 'map' : 'next', b = [`<button type="button" class="go" data-do="${next}">${T(next === 'map' ? 'toMap' : 'next')}</button>`, `<button type="button" data-do="stay">${T(k < 3 ? 'shorter' : 'again')}</button>`];
+  if (next === 'next') b.push(`<button type="button" data-do="map">${T('toMap')}</button>`);
+  d.querySelector('.acts').innerHTML = b.join(''); d.showModal(); for (let i = 0; i < k; i++) beep(NOTES[3 + i * 2], .18, .1 + i * .22, .07);
+}
+$('win').addEventListener('click', e => { const a = e.target.closest('[data-do]')?.dataset.do; if (!a) return; $('win').close(); if (a === 'next') show('level', cur + 1); else if (a === 'map') show('map'); else halt(); });
+$('win').addEventListener('cancel', () => halt());
+let doomed = -1;
+function askWipe(i) {
+  const bot = WORDS[lang].bots[i], d = $('ask'); doomed = i;
+  d.querySelector('h2').textContent = T('wipeAsk', { bot }); d.querySelector('p').textContent = T('wipeText', { bot });
+  d.querySelector('.acts').innerHTML = `<button type="button" class="go" data-yes="0">${T('wipeNo')}</button><button type="button" data-yes="1">${T('wipeYes')}</button>`; d.showModal();
+}
+$('ask').addEventListener('click', e => { const y = e.target.closest('[data-yes]')?.dataset.yes; if (!y) return; if (y === '1') { save.bots[doomed] = nobody(); if (save.last === doomed) save.last = -1; keep(); tags(); } $('ask').close(); });
+
+/* ============================================================ hands: taps, drags and keys */
+$('tags').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.wipe) askWipe(+b.dataset.wipe);
+  else if (b.dataset.bot) { who = +b.dataset.bot; save.last = who; keep(); snd.put(); show('map'); }
+  else { snd.put(); show('level', +b.dataset.level); }
+});
+for (const n of ['pointerover', 'focusin']) $('tags').addEventListener(n, e => { hot = view === 'pick' ? +(e.target.closest('[data-bot]')?.dataset.bot ?? -1) : -1; });
+for (const n of ['pointerleave', 'focusout']) $('tags').addEventListener(n, () => { hot = -1; });
+$('back').addEventListener('click', () => show(view === 'level' ? 'map' : 'pick'));
+$('lang').addEventListener('click', () => { save.lang = lang = lang === 'vi' ? 'en' : 'vi'; keep(); chrome(); place(); });
+$('snd').addEventListener('click', () => { save.sound = !save.sound; keep(); snd.put(); chrome(); });
+$('hint').addEventListener('click', () => { const h = part(L()).hints; tip = (tip + 1) % h.length; say(T('hintN', { n: tip + 1, m: h.length }) + h[tip], 'hint'); });
+/* when a run ends its buttons change under the finger, so a press that comes a moment late does nothing */
+const late = () => t0 - endAt < .6;
+$('run').addEventListener('click', () => { if (!play) late() || start('run'); else if (play.mode === 'run') halt(); else { play.mode = 'run'; play.wait = false; say(''); controls(); } });
+$('step').addEventListener('click', () => { if (!play) start('step'); else if (play.mode === 'run') { play.mode = 'step'; controls(); } else if (play.wait) play.wait = false; else play.p = 1; });
+$('speed').addEventListener('click', () => { speed = speed === 4 ? 1 : speed * 2; controls(); });
+$('note').addEventListener('click', () => say(''));
+$('undo').addEventListener('click', () => late() || undo());
+$('del').addEventListener('click', () => late() || drop());
+let drag = null, quiet = false;                                      // quiet: the click that ends a drag is not a tap
+$('bread').addEventListener('click', e => {
+  if (quiet) return;
+  const c = e.target.closest('.card'), p = e.target.closest('.pcard'), k = e.target.closest('.tint'), s = e.target.closest('.rail');
+  if (e.target.id === 'reset') { const p0 = unpack(L(), [[...(L().start || '')].join(' '), '']); edit(() => { if (pack(p0).join('|') === pack(prog).join('|')) return false; prog = p0; caret = { r: 0, i: prog[0].length }; snd.del(); }); }
+  else if (p) put(p.dataset.op); else if (k) paintCard(k.dataset.c); else if (c) moveTo(+c.dataset.r, +c.dataset.i + 1); else if (s) moveTo(+s.dataset.r, prog[+s.dataset.r].length);
+});
+function gap(x, y) {                                                 // the place in a row nearest to the finger
+  for (const s of document.querySelectorAll('#rails .rail')) {
+    const b = s.getBoundingClientRect(); if (x < b.left - 24 || x > b.right + 24 || y < b.top - 14 || y > b.bottom + 14) continue;
+    let best = 1e9, at = 0; s.querySelectorAll('.card').forEach((c, i) => { const q = c.getBoundingClientRect(), mx = q.left + q.width / 2, d = Math.abs(x - mx) + 3 * Math.abs(y - q.top - q.height / 2); if (d < best) { best = d; at = i + (x > mx ? 1 : 0); } });
+    return { r: +s.dataset.r, i: at };
+  }
+  return null;
+}
+document.addEventListener('pointerdown', e => {
+  quiet = false; const el = e.target.closest?.('.card, .pcard'); if (!el || e.button || drag) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, el, from: el.classList.contains('card') ? { r: +el.dataset.r, i: +el.dataset.i } : null, op: el.dataset.op, ghost: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+    halt(); const c = drag.from ? prog[drag.from.r][drag.from.i] : { op: drag.op, c: '' }, gh = document.createElement('div'); drag.card = c;
+    gh.id = 'ghost'; gh.className = 'card ' + c.c; gh.innerHTML = ico(c.op); document.body.append(gh); drag.ghost = gh;
+    if (drag.from) document.querySelector(`#rails .card[data-r="${drag.from.r}"][data-i="${drag.from.i}"]`)?.classList.add('gone');
+  }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; drag.to = gap(e.clientX, e.clientY);
+  document.querySelectorAll('#rails .bar-after, #rails .bar-first').forEach(q => q.classList.remove('bar-after', 'bar-first'));
+  if (drag.to) { const s = document.querySelector(`#rails .rail[data-r="${drag.to.r}"] .slots`); if (drag.to.i) s.children[drag.to.i - 1].classList.add('bar-after'); else s.classList.add('bar-first'); }
+});
+function letGo(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.ghost) return;
+  d.ghost.remove(); quiet = true; setTimeout(() => { quiet = false; }, 60);
+  if (cancel) return rails();
+  if (!d.from) { if (d.to) put(d.op, d.to.r, d.to.i); else rails(); return; }
+  if (!d.to) { edit(() => { prog[d.from.r].splice(d.from.i, 1); caret = { r: d.from.r, i: d.from.i }; snd.del(); }); return; }
+  if (d.to.r !== d.from.r && prog[d.to.r].length >= L().max[d.to.r]) { rails(); say(T('full', { n: L().max[d.to.r] }), 'bad'); return; }
+  edit(() => { const same = d.to.r === d.from.r, i = d.to.i - (same && d.to.i > d.from.i ? 1 : 0); if (same && i === d.from.i) { caret = { r: d.from.r, i: i + 1 }; rails(); return false; } const [c] = prog[d.from.r].splice(d.from.i, 1); prog[d.to.r].splice(i, 0, c); caret = { r: d.to.r, i: i + 1 }; snd.put(); });
+}
+document.addEventListener('pointerup', e => letGo(e, false));
+document.addEventListener('pointercancel', e => letGo(e, true));
+document.addEventListener('keydown', e => {
+  if (view !== 'level' || $('win').open || e.altKey) return;
+  const k = e.key.toLowerCase(), btn = e.target.closest?.('button'), op = { arrowup: 'F', arrowleft: 'L', arrowright: 'R', r: 'X', a: 'A' }[k];
+  if ((e.ctrlKey || e.metaKey) && k === 'z') undo();
+  else if (e.ctrlKey || e.metaKey) return;
+  else if (e.shiftKey && (k === 'arrowleft' || k === 'arrowright')) moveTo(caret.r, Math.max(0, Math.min(prog[caret.r].length, caret.i + (k === 'arrowleft' ? -1 : 1))));
+  else if (k === 'arrowdown') { if (!L().max[1]) return; moveTo(1 - caret.r, prog[1 - caret.r].length); }
+  else if (op && L().ops.includes(op)) put(op);
+  else if (k === 'backspace' || k === 'delete') drop();
+  else if ('123'.includes(k) && L().colours.length) paintCard(['', 'y', 'v'][k - 1]);
+  else if (k === 's') $('step').click();
+  else if (k === 'escape' && play) halt();
+  else if ((k === ' ' || k === 'enter') && !btn) $('run').click();
+  else return;
+  e.preventDefault();
+});
+
+/* ============================================================ go */
+const watch = new ResizeObserver(() => place()); for (const id of ['stage', 'bar', 'bread']) watch.observe($(id));
+document.fonts?.ready.then(() => { baseOld = true; });
+show('pick'); requestAnimationFrame(frame);
+window.bit = { LEVELS, run, spot: (x, y, z) => V(x, y, z), size: () => C.s, look: () => ({ view, cur, tight, who, prog: pack(prog), caret, play: !!play, taken: taken.size, bad, note: $('note').textContent }) };
+}
+</script>
+</body>
+</html>
