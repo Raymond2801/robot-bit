@@ -35,7 +35,8 @@
   #bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--deep); position: relative; z-index: 3; }
   #name { flex: 1; }
   #name h1 { font-size: 23px; }
-  #name p { font-size: 14px; line-height: 1.3; margin-top: 2px; }
+  #name p { font-size: 14px; line-height: 1.3; margin-top: 2px; text-wrap: balance; }
+  #title span { display: none; }
   .tool { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; background: var(--night); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; white-space: nowrap; }
   .tool:hover { background: #0b6a72; }
   #pins { min-width: 0; background: none; padding: 0 4px; font: 700 18px Tektur, Lexend, sans-serif; }
@@ -53,10 +54,13 @@
   .leds { display: flex; justify-content: center; gap: 7px; margin-top: 6px; }
   .leds s { width: 13px; height: 13px; border-radius: 50%; background: #0c2b31; box-shadow: inset 0 0 0 2px #4a7f85; }
   .leds s.on { background: var(--yel); box-shadow: 0 0 0 3px rgba(255, 207, 51, .3); }
+  .leds s.x { border-radius: 3px; transform: rotate(45deg) scale(.9); }
+  [data-view=part] .lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 12px; }
+  [data-view=part] .leds { margin: 0; }
   .next .lab { background: var(--coral); color: var(--ink); }
   .next:hover .lab { background: #ff7a69; }
   .next .leds s { background: #a5402f; box-shadow: none; }
-  .wipe { position: absolute; transform: translateX(-50%); min-height: 36px; padding: 4px 10px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; border-radius: 10px; background: rgba(5, 66, 74, .55); }
+  .wipe { position: absolute; transform: translateX(-50%); min-height: 36px; padding: 4px 10px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; border-radius: 10px; background: rgba(5, 66, 74, .82); }
 
   /* ---------- what Bit says ---------- */
   .note { grid-area: 2 / 1; place-self: start center; z-index: 2; margin: 10px; max-width: 740px; padding: 9px 16px; border-radius: 14px; background: var(--silk); color: var(--ink); font-size: 15.5px; line-height: 1.35; text-align: center; text-wrap: balance; cursor: default; }
@@ -147,7 +151,7 @@
   .acts .go { background: var(--coral); }
 
   /* ---------- views ---------- */
-  [data-view=map] #bread, [data-view=pick] #bread, [data-view=level] #tags, [data-view=pick] #back, [data-view=pick] .in-level, [data-view=map] .in-level, [data-view=map] #who, [data-view=level] .in-pick { display: none; }
+  body:not([data-view=level]) #bread, body:not([data-view=level]) .in-level, [data-view=level] #tags, [data-view=level] .in-pick, [data-view=part] .in-pick, [data-view=map] #who, [data-view=pick] #back { display: none; }
   [data-view=pick] #bar { background: none; flex-wrap: wrap; justify-content: flex-end; padding: 14px 16px 0; }
   [data-view=pick] #name { order: 5; flex: 1 0 100%; text-align: center; pointer-events: none; }
   [data-view=pick] #name h1 { font-size: clamp(46px, 11vw, 92px); }
@@ -164,6 +168,7 @@
     .pcard { min-height: 74px; font-size: 15px; gap: 6px; }
     .pcard svg { width: 28px; height: 28px; }
   }
+  @media (min-width: 700px) and (min-height: 521px) { #title span { display: inline; } }
   @media (min-width: 1000px) { [data-view=pick] #name { margin-top: -44px; } }
   @media (orientation: landscape) and (max-height: 520px) {
     #bar { padding: 6px 10px; }
@@ -190,9 +195,15 @@
     [data-view=pick] #name p { font-size: 14px; margin-top: 2px; }
     #who h2 { font-size: 17px; margin-top: 4px; }
   }
+  @media (orientation: landscape) and (max-height: 375px) {
+    #bread { padding: 12px 10px 6px 12px; gap: 6px; }
+    .rail { padding-block: 1px 4px; }
+    .rail + .rail { margin-top: 0; }
+    .rail h3 { padding: 0 2px 2px; }
+  }
   @media (orientation: landscape) and (max-height: 345px) {
     [data-view=map] .lab i { display: none; }
-    #bread { padding: 14px 10px 6px 12px; gap: 5px; }
+    #bread { padding: 11px 10px 4px 12px; gap: 4px; }
     .card, .socket { height: 38px; min-height: 0; aspect-ratio: auto; }
     .pcard { min-height: 42px; }
     .tint { min-height: 34px; }
@@ -200,6 +211,7 @@
   }
   @media (max-width: 800px) { #hint span { display: none; } }
   @media (max-width: 400px) { [data-view=map] #lang { display: none; } }
+  @media (max-width: 380px) { #name h1 { font-size: 20px; } }
   @media (max-width: 350px) {
     #bar { gap: 5px; padding-inline: 8px; }
     .tool { min-width: 40px; padding: 0 6px; }
@@ -210,6 +222,7 @@
     .lab { padding-inline: 10px; }
     .lab b { font-size: 17px; }
   }
+  @media (max-height: 880px) and (max-aspect-ratio: 11/10) { .slots.ten { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px 4px; } }
   @media (max-height: 700px) and (max-aspect-ratio: 11/10) {
     #bar { padding-block: 6px; }
     #bread { gap: 7px; padding-bottom: 9px; }
@@ -217,7 +230,6 @@
     .rail { padding-block: 1px 6px; }
     .rail h3 { padding-bottom: 3px; font-size: 15px; }
     .rail + .rail { margin-top: 1px; }
-    .slots.ten { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px 4px; }
     .card, .socket { height: 42px; aspect-ratio: auto; }
     .tint { min-height: 40px; }
     .pcard { min-height: 48px; }
@@ -268,11 +280,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORDS = {
   vi: {
     pitch: 'Chiếc máy tính này hỏng rồi. Viết lệnh cho Bit để sửa từng bộ phận.',
-    who: 'Ai đang chơi?', bots: ['Bit đỏ', 'Bit xanh', 'Bit hồng', 'Bit đen'], fresh: 'Chưa chơi', lit: '{n}/18 đèn', last: 'Vừa chơi, {n}/18 đèn',
+    who: 'Ai đang chơi?', bots: ['Bit đỏ', 'Bit xanh', 'Bit hồng', 'Bit đen'], fresh: 'Chưa chơi', lit: '{n}/{m} đèn', last: 'Vừa chơi, {n}/{m} đèn',
     wipe: 'Chơi lại từ đầu', wipeAsk: 'Xóa phần chơi của {bot}?', wipeText: 'Các đèn và chương trình của {bot} sẽ mất. Những robot khác vẫn giữ nguyên.', wipeNo: 'Không, giữ lại', wipeYes: 'Xóa, chơi lại từ đầu',
-    map0: 'Chọn một bộ phận để sửa. Nên bắt đầu từ Nguồn điện.', mapN: 'Đã sửa {n} trên 5 bộ phận. Còn {m} nữa là máy chạy.',
+    map0: 'Chọn một bộ phận để sửa. Nên bắt đầu từ Nguồn điện.', map1: 'Mỗi bộ phận có 3 màn. Xong cả 3 thì nó chạy lại.', mapN: 'Đã sửa {n} trên 5 bộ phận. Còn {m} nữa là máy chạy.',
     map5: 'Máy chạy rồi! Nhưng nó quên hết mọi thứ. Thử sửa Bộ nhớ nhé?', map6: 'Máy đã nhớ ra tất cả. Lời đầu tiên của nó là: cảm ơn Bit!',
-    change: 'Đổi người chơi', toMap: 'Về bo mạch', hint: 'Gợi ý', hintN: 'Gợi ý {n}/{m}: ', soundOn: 'Bật tiếng', soundOff: 'Tắt tiếng', lang: 'English',
+    part0: '{part} sẽ chạy lại khi bạn xong cả 3 màn.', part1: '{part} chạy lại rồi. Còn một thử thách nữa!', part2: 'Đã sáng {n} trên {m} đèn.', part3: 'Sáng cả {m} đèn. Giỏi quá!',
+    change: 'Đổi người chơi', toMap: 'Về bo mạch', toPart: 'Chọn màn khác', hint: 'Gợi ý', hintN: 'Gợi ý {n}/{m}: ', soundOn: 'Bật tiếng', soundOff: 'Tắt tiếng', lang: 'English',
     main: 'Hàng chính', pack: 'Gói A', of: '{n}/{m} thẻ', deep: 'đang mở {n} lần', clear: 'Xóa hết', restore: 'Trả về như cũ',
     F: 'Tiến', L: 'Rẽ trái', R: 'Rẽ phải', X: 'Lặp lại', A: 'Gói A',
     any: 'Mọi ô', y: 'Ô vàng', v: 'Ô tím', only: 'Chạy trên', onY: ', chỉ trên ô vàng', onV: ', chỉ trên ô tím',
@@ -280,23 +293,43 @@ const WORDS = {
     fall: 'Thẻ {n}{r} đưa Bit ra khỏi đường nên bị chập điện. Sửa rồi chạy lại nhé.', inA: ' trong gói A',
     out: 'Chạy hết thẻ rồi mà vẫn còn {n} viên pin.', loop: 'Bit cứ lặp mãi mà không lấy thêm được pin nào.', empty: 'Chưa có thẻ nào trong hàng chính. Chạm vào một thẻ bên dưới để thêm.', full: 'Hàng này chỉ chứa được {n} thẻ.', noA: 'Gói A đang trống, nên thẻ A chưa làm gì cả.', noCard: 'Đặt một thẻ hoặc chạm vào thẻ đã đặt, rồi mới chọn màu.',
     did: 'Thẻ {n}{r}: {op}.', skipY: 'Bỏ qua thẻ {n}{r}, vì đây không phải ô vàng.', skipV: 'Bỏ qua thẻ {n}{r}, vì đây không phải ô tím.',
-    won: 'Sửa xong {part}!', used: 'Bạn dùng {n} thẻ.', least: 'Cách ngắn nhất chỉ cần {b} thẻ.', perfect: 'Không thể ngắn hơn được nữa!', next: 'Màn tiếp theo', shorter: 'Thử làm gọn hơn', again: 'Xem lại màn này', hard: 'Thử thách',
-    parts: {
-      power: ['Nguồn điện', 'Làm theo thứ tự', 'Xếp thẻ để Bit đi lấy hết pin, rồi bấm Chạy.', ['Tia sáng cho biết Bit đang nhìn về đâu. Thẻ Tiến đưa Bit đi một ô theo hướng đó.', 'Thẻ rẽ chỉ xoay Bit tại chỗ. Rẽ xong nhớ thêm thẻ Tiến.', 'Ba thẻ đầu là: Tiến, Tiến, Rẽ trái.']],
-      speaker: ['Loa', 'Tìm lỗi sai', 'Chương trình này sai 2 chỗ. Bấm Chạy xem Bit gặp chuyện ở đâu, rồi sửa.', ['Bấm Từng thẻ để xem Bit làm từng việc một.', 'Thẻ làm Bit chập điện chưa chắc là thẻ sai. Hãy xem cả thẻ ngay trước nó.', 'Đổi một thẻ Rẽ trái thành Rẽ phải, và thêm một thẻ Tiến còn thiếu.']],
-      fan: ['Quạt', 'Lặp lại', 'Bốn cánh quạt giống hệt nhau. Viết lệnh cho một cánh, rồi thêm thẻ Lặp lại.', ['Thẻ Lặp lại đưa Bit về thẻ đầu tiên của hàng để làm lại.', 'Một cánh có 3 cạnh, mỗi cạnh 2 ô. Hết cạnh nào thì rẽ ở góc đó.', 'Đi hết cạnh thứ ba, Bit rẽ trái sang cánh kế tiếp. Đó là lúc lặp lại.']],
-      screen: ['Màn hình', 'Nếu… thì…', 'Lần này màu ô báo chỗ rẽ. Đặt một thẻ rẽ, rồi chọn màu cho thẻ đó.', ['Thẻ vàng chỉ chạy khi Bit đứng trên ô vàng. Đứng ở ô khác, Bit bỏ qua thẻ đó.', 'Ở ô vàng, Bit cần rẽ trái. Còn ở ô tím thì sao?', 'Chỉ cần 4 thẻ: Tiến, một thẻ rẽ vàng, một thẻ rẽ tím và Lặp lại.']],
-      cpu: ['CPU', 'Chia nhỏ việc', 'Trong gói A, dạy Bit lấy pin ở một chân CPU. Rồi cho hàng chính gọi gói A nhiều lần.', ['Thẻ A chạy hết gói A rồi quay về hàng chính.', 'Gói A: tiến tới chân, rẽ vào lấy pin, quay đầu đi ra, rồi tiến thêm một ô.', 'Mỗi cạnh có 3 chân. Lấy xong 3 chân thì rẽ phải, rồi lặp lại cho cạnh sau.']],
-      memory: ['Bộ nhớ', 'Gói tự gọi mình', 'Các nhánh dài ngắn khác nhau. Làm sao để Bit nhớ đã vào bao xa mà quay ra?', ['Trong gói A có thể đặt thẻ A: gói tự gọi chính nó.', 'Mỗi lần gọi A, những thẻ còn lại phía sau được để dành. Gọi xong, Bit quay lại làm nốt.', 'Thử gói A gồm: Tiến, A tím, hai thẻ rẽ vàng, Tiến. Vào mấy bước thì ra đúng mấy bước.']]
+    done: 'Xong màn {n}!', alive: '{part} chạy lại rồi!', beat: 'Vượt qua thử thách!', used: 'Bạn dùng {n} thẻ.', least: 'Cách ngắn nhất chỉ cần {b} thẻ.', perfect: 'Không thể ngắn hơn được nữa!', next: 'Màn tiếp theo', shorter: 'Thử làm gọn hơn', again: 'Xem lại màn này', level: 'Màn {n}', hard: 'Thử thách',
+    parts: { power: ['Nguồn điện', 'Làm theo thứ tự'], speaker: ['Loa', 'Tìm lỗi sai'], fan: ['Quạt', 'Lặp lại'], screen: ['Màn hình', 'Nếu… thì…'], cpu: ['CPU', 'Chia nhỏ việc'], memory: ['Bộ nhớ', 'Gói tự gọi mình'] },
+    levels: {
+      power1: ['Làm theo thứ tự', 'Xếp thẻ để Bit đi lấy hết pin, rồi bấm Chạy.', ['Tia sáng cho biết Bit đang nhìn về đâu. Thẻ Tiến đưa Bit đi một ô theo hướng đó.', 'Thẻ rẽ chỉ xoay Bit tại chỗ. Rẽ xong nhớ thêm thẻ Tiến.', 'Ba thẻ đầu là: Tiến, Tiến, Rẽ phải.']],
+      power: ['Bên trái của Bit', 'Lần này Bit nhìn về phía bạn. Rẽ trái là rẽ về bên trái của Bit.', ['Hãy tưởng tượng bạn đứng ở chỗ Bit và nhìn theo tia sáng.', 'Bấm Từng thẻ để xem Bit xoay về đâu sau mỗi thẻ rẽ.', 'Ba thẻ đầu là: Tiến, Tiến, Rẽ trái.']],
+      power3: ['Nhánh nào trước?', 'Đường chia làm hai nhánh. Vào nhánh nào trước thì tốn ít thẻ hơn?', ['Vào nhánh đầu tiên rồi, Bit phải quay lại ngã ba.', 'Muốn quay đầu thì dùng hai thẻ rẽ liền nhau.', 'Vào nhánh ngắn trước: Tiến, Tiến, Rẽ trái, Tiến.']],
+      power4: ['Chọn đường đi', 'Có nhiều đường để đi. Đường nào lấy hết pin mà tốn ít thẻ nhất?', ['Viên pin gần nhất chưa chắc đã nên lấy trước.', 'Quay đầu tốn thêm hai thẻ. Có một đường không phải quay đầu lần nào.', 'Đi hết cạnh đầu tiên: Tiến, Tiến, Tiến, Rẽ phải.']],
+      speaker1: ['Tìm thẻ thừa', 'Có một thẻ thừa. Bấm Chạy xem Bit gặp chuyện ở đâu, rồi xóa thẻ đó đi.', ['Bấm Từng thẻ để xem Bit làm từng việc một.', 'Chạm vào thẻ muốn bỏ, rồi bấm nút có dấu ×.', 'Bit đi quá một ô trước khi rẽ. Bỏ bớt một thẻ Tiến ở đầu hàng.']],
+      speaker: ['Tìm lỗi sai', 'Chương trình này sai 2 chỗ. Bấm Chạy xem Bit gặp chuyện ở đâu, rồi sửa.', ['Bấm Từng thẻ để xem Bit làm từng việc một.', 'Thẻ làm Bit chập điện chưa chắc là thẻ sai. Hãy xem cả thẻ ngay trước nó.', 'Đổi một thẻ Rẽ trái thành Rẽ phải, và thêm một thẻ Tiến còn thiếu.']],
+      speaker3: ['Chạy êm mà vẫn sai', 'Lần này Bit không bị chập điện, nhưng vẫn sót pin. Tìm 2 thẻ sai nhé.', ['Bấm Từng thẻ, xem Bit bắt đầu đi xa các viên pin từ thẻ nào.', 'Các thẻ Tiến đều đúng. Hãy xem lại những thẻ rẽ.', 'Thẻ 4 và thẻ 7 rẽ nhầm bên.']],
+      speaker4: ['Lỗi trong vòng lặp', 'Thẻ Lặp lại bắt Bit làm lại cả hàng. Có 2 chỗ sai, một chỗ chỉ lộ ra ở vòng sau.', ['Sửa cho vòng đầu chạy đúng đã, rồi mới xem vòng thứ hai.', 'Lúc lặp lại, Bit phải nhìn đúng hướng như khi mới bắt đầu.', 'Thẻ 8 rẽ nhầm bên. Ngay trước thẻ Lặp lại còn thiếu một thẻ Rẽ phải.']],
+      fan1: ['Lặp lại', 'Đường dài mà chỉ có 3 chỗ đặt thẻ. Thử thẻ Lặp lại xem sao.', ['Thẻ Lặp lại đưa Bit về thẻ đầu tiên của hàng để làm lại.', 'Có một việc Bit cứ làm đi làm lại. Đó là việc gì?', 'Chỉ cần 2 thẻ: Tiến rồi Lặp lại.']],
+      fan2: ['Một bậc, nhiều bậc', 'Các bậc thang giống hệt nhau. Viết lệnh cho một bậc, rồi thêm thẻ Lặp lại.', ['Một bậc có hai ô và hai lần rẽ.', 'Xong một bậc, Bit phải nhìn về hướng như lúc đầu thì mới lặp lại được.', 'Bắt đầu bằng: Tiến, Rẽ trái, Tiến. Rồi rẽ bên nào?']],
+      fan: ['Lặp lại cả cánh quạt', 'Bốn cánh quạt giống hệt nhau. Viết lệnh cho một cánh, rồi thêm thẻ Lặp lại.', ['Thẻ Lặp lại đưa Bit về thẻ đầu tiên của hàng để làm lại.', 'Một cánh có 3 cạnh, mỗi cạnh 2 ô. Hết cạnh nào thì rẽ ở góc đó.', 'Đi hết cạnh thứ ba, Bit rẽ trái sang cánh kế tiếp. Đó là lúc lặp lại.']],
+      fan4: ['Vòng răng cưa', 'Vòng này gồm nhiều phần giống hệt nhau. Một phần bắt đầu và kết thúc ở đâu?', ['Có 4 viên pin, nên thử chia vòng thành 4 phần.', 'Lặp lại đúng lúc Bit đứng ở đầu phần kế tiếp.', 'Bắt đầu bằng: Rẽ trái, Tiến, Rẽ phải, Tiến, Tiến, Rẽ phải.']],
+      screen1: ['Nếu… thì…', 'Các cạnh dài ngắn khác nhau, nhưng ô vàng luôn báo chỗ rẽ. Chọn màu cho thẻ rẽ nhé.', ['Thẻ vàng chỉ chạy khi Bit đứng trên ô vàng. Đứng ở ô khác, Bit bỏ qua thẻ đó.', 'Đặt thẻ Rẽ trái, rồi chọn Ô vàng cho thẻ đó.', 'Chỉ cần 3 thẻ: Tiến, Rẽ trái vàng và Lặp lại.']],
+      screen: ['Hai màu, hai hướng', 'Lần này có hai màu ô. Mỗi màu báo một hướng rẽ.', ['Ở ô vàng, Bit cần rẽ trái. Còn ở ô tím thì sao?', 'Chọn màu cho từng thẻ rẽ. Thẻ không đúng màu ô thì Bit bỏ qua.', 'Chỉ cần 4 thẻ: Tiến, một thẻ rẽ vàng, một thẻ rẽ tím và Lặp lại.']],
+      screen3: ['Đến cuối rồi quay ra', 'Cuối mỗi cột là một ô tím. Đến đó, Bit làm sao để quay ra?', ['Muốn quay đầu thì dùng hai thẻ rẽ liền nhau.', 'Cả hai thẻ dùng để quay đầu đều chọn màu tím.', 'Ở ô vàng, lúc vào hay lúc ra Bit đều rẽ trái.']],
+      screen4: ['Không có thẻ trắng', 'Trắng: rẽ trái. Vàng: rẽ phải. Tím: đi thẳng. Nhưng thẻ lại không có màu trắng để chọn!', ['Thẻ không chọn màu thì chạy trên mọi ô.', 'Cho Bit rẽ trái ở mọi ô, rồi sửa lại ở ô tím và ô vàng.', 'Rẽ trái một lần rồi rẽ phải hai lần thì cũng là rẽ phải.']],
+      cpu1: ['Gói lệnh', 'Bit phải đi 4 ô, ba lần liền. Cất 4 thẻ Tiến vào gói A, rồi gọi gói A ba lần.', ['Thẻ A chạy hết gói A rồi quay về hàng chính.', 'Giữa hai lần gọi A, hàng chính lo việc rẽ.', 'Hàng chính: A, Rẽ trái, A, Rẽ phải, A.']],
+      cpu2: ['Gói trong vòng lặp', 'Hình này có 4 cạnh, mỗi cạnh có 3 bậc giống nhau. Gói A nên làm việc gì?', ['Cho gói A đi qua đúng một bậc. Xong bậc đó, Bit phải nhìn về hướng cũ.', 'Gọi A ba lần là hết một cạnh.', 'Hết một cạnh thì rẽ phải, rồi Lặp lại cho cạnh sau.']],
+      cpu: ['Chia nhỏ việc', 'Trong gói A, dạy Bit lấy pin ở một chân CPU. Rồi cho hàng chính gọi gói A nhiều lần.', ['Thẻ A chạy hết gói A rồi quay về hàng chính.', 'Gói A: tiến tới chân, rẽ vào lấy pin, quay đầu đi ra, rồi tiến thêm một ô.', 'Mỗi cạnh có 3 chân. Lấy xong 3 chân thì rẽ phải, rồi lặp lại cho cạnh sau.']],
+      cpu4: ['Hàng dài hàng ngắn', 'Các hàng dài ngắn khác nhau. Dạy gói A đi hết một hàng, dù hàng dài bao nhiêu.', ['Ô tím nghĩa là phía trước còn đường.', 'Thẻ Lặp lại trong gói A đưa Bit về đầu gói A. Thẻ đó cũng chọn được màu.', 'Gói A: Tiến, Lặp lại tím. Hàng chính chỉ lo việc rẽ.']],
+      memory1: ['Gói tự gọi mình', 'Không có thẻ Lặp lại! Nhưng trong gói A có thể đặt chính thẻ A.', ['Gặp thẻ A ở cuối gói A, Bit lại làm gói A từ đầu.', 'Ô vàng và ô tím báo chỗ rẽ. Mỗi màu một hướng.', 'Gói A: Tiến, một thẻ rẽ vàng, một thẻ rẽ tím, rồi A. Hàng chính chỉ cần một thẻ A.']],
+      memory2: ['Lên núi, xuống núi', 'Lên núi mấy bước thì xuống đúng mấy bước. Làm sao để Bit nhớ?', ['Khi gói A gọi A, những thẻ phía sau được để dành. Gọi xong, Bit quay lại làm nốt.', 'Đặt một thẻ Tiến trước thẻ A và một thẻ Tiến sau thẻ A.', 'Gói A: Tiến, A tím, Rẽ phải vàng, Tiến. Hàng chính lo việc rẽ sang núi kế tiếp.']],
+      memory: ['Vào rồi lại ra', 'Các nhánh dài ngắn khác nhau. Làm sao để Bit nhớ đã vào bao xa mà quay ra?', ['Trong gói A có thể đặt thẻ A: gói tự gọi chính nó.', 'Mỗi lần gọi A, những thẻ còn lại phía sau được để dành. Gọi xong, Bit quay lại làm nốt.', 'Thử gói A gồm: Tiến, A tím, hai thẻ rẽ vàng, Tiến. Vào mấy bước thì ra đúng mấy bước.']],
+      memory4: ['Cây trong cây', 'Mỗi nhánh lại là một cái cây nhỏ hơn. Viết gói A sao cho Bit đi hết cả cây.', ['Ô tím là chỗ chia nhánh: một nhánh bên trái, một nhánh bên phải.', 'Ra khỏi nhánh trái, Bit đang nhìn thẳng sang nhánh phải.', 'Gói A: Tiến, Tiến, Rẽ trái, hai thẻ A tím, Rẽ trái, Tiến, Tiến.']]
     }
   },
   en: {
     pitch: 'This computer is broken. Write commands for Bit and repair it part by part.',
-    who: 'Who is playing?', bots: ['Red Bit', 'Blue Bit', 'Pink Bit', 'Black Bit'], fresh: 'Not played yet', lit: '{n}/18 lights', last: 'Played last, {n}/18 lights',
+    who: 'Who is playing?', bots: ['Red Bit', 'Blue Bit', 'Pink Bit', 'Black Bit'], fresh: 'Not played yet', lit: '{n}/{m} lights', last: 'Played last, {n}/{m} lights',
     wipe: 'Start over', wipeAsk: 'Erase what {bot} has done?', wipeText: 'The lights and programs of {bot} will be lost. The other robots keep theirs.', wipeNo: 'No, keep it', wipeYes: 'Erase and start over',
-    map0: 'Pick a part to repair. Power is a good place to start.', mapN: '{n} of 5 parts repaired. {m} to go until it runs.',
+    map0: 'Pick a part to repair. Power is a good place to start.', map1: 'Every part has 3 levels. Solve all 3 and it works again.', mapN: '{n} of 5 parts repaired. {m} to go until it runs.',
     map5: 'The computer runs! But it has forgotten everything. Can you repair its Memory?', map6: 'It remembers everything again. Its first words: thank you, Bit!',
-    change: 'Change player', toMap: 'Back to the board', hint: 'Hint', hintN: 'Hint {n}/{m}: ', soundOn: 'Sound on', soundOff: 'Sound off', lang: 'Tiếng Việt',
+    part0: '{part} will work again once you solve all 3 levels.', part1: '{part} works again. One challenge to go!', part2: '{n} of {m} lights are on.', part3: 'All {m} lights are on. Well done!',
+    change: 'Change player', toMap: 'Back to the board', toPart: 'Pick another level', hint: 'Hint', hintN: 'Hint {n}/{m}: ', soundOn: 'Sound on', soundOff: 'Sound off', lang: 'Tiếng Việt',
     main: 'Main', pack: 'Pack A', of: '{n}/{m} cards', deep: 'open {n} times', clear: 'Clear all', restore: 'Restore',
     F: 'Move', L: 'Left', R: 'Right', X: 'Repeat', A: 'Pack A',
     any: 'Any tile', y: 'Yellow', v: 'Purple', only: 'Works on', onY: ', only on yellow', onV: ', only on purple',
@@ -304,43 +337,83 @@ const WORDS = {
     fall: 'Card {n}{r} walked Bit off the path and into a short circuit. Fix it and run again.', inA: ' in pack A',
     out: 'Out of cards. Batteries still on the board: {n}.', loop: 'Bit keeps repeating without finding another battery.', empty: 'There are no cards in Main yet. Tap a card below to add one.', full: 'This row only holds {n} cards.', noA: 'Pack A is empty, so the A card does nothing yet.', noCard: 'Add a card or tap one you placed, then give it a colour.',
     did: 'Card {n}{r}: {op}.', skipY: 'Skips card {n}{r}, because this tile is not yellow.', skipV: 'Skips card {n}{r}, because this tile is not purple.',
-    won: '{part} repaired!', used: 'You used {n} cards.', least: 'The shortest way needs only {b}.', perfect: 'It cannot be done with fewer!', next: 'Next part', shorter: 'Try a shorter program', again: 'Look at this part again', hard: 'Challenge',
-    parts: {
-      power: ['Power', 'Steps in order', 'Line up cards so Bit collects every battery, then press Run.', ['The beam shows where Bit is looking. Move takes Bit one tile that way.', 'Left and Right only spin Bit on the spot. Add Move after them.', 'The first three cards are: Move, Move, Left.']],
-      speaker: ['Speaker', 'Find the bug', 'This program has 2 mistakes. Press Run, see where Bit gets into trouble, then fix it.', ['Press One card to watch Bit do one thing at a time.', 'The card that zaps Bit is not always the wrong one. Check the card just before it.', 'Change one Left into Right, and add the one Move that is missing.']],
-      fan: ['Fan', 'Repeat', 'All four blades are the same. Write the commands for one blade, then add Repeat.', ['Repeat sends Bit back to the first card of the row to do it all again.', 'A blade has 3 edges of 2 tiles each. Turn at the corner where an edge ends.', 'After the third edge, turn left onto the next blade. That is the moment to repeat.']],
-      screen: ['Screen', 'If… then…', 'This time the tile colours mark the turns. Place a turn card, then give that card a colour.', ['A yellow card only works while Bit stands on a yellow tile. On any other tile Bit skips it.', 'On yellow, Bit needs to turn left. What about purple?', 'Four cards are enough: Move, a yellow turn, a purple turn and Repeat.']],
-      cpu: ['CPU', 'Break it down', 'In pack A, teach Bit to fetch the battery from one CPU pin. Then let Main call pack A many times.', ['The A card runs all of pack A, then goes back to Main.', 'Pack A: move to the pin, turn in, take the battery, turn around and come out, then move once more.', 'Each side has 3 pins. After 3 pins turn right, then repeat for the next side.']],
-      memory: ['Memory', 'A pack that calls itself', 'Branches differ in length. How can Bit remember how far in it went?', ['Pack A may contain the A card: a pack that calls itself.', 'Each call to A puts the cards behind it on hold. When the call ends, Bit comes back to finish them.', 'Try pack A as: Move, purple A, two yellow turns, Move. As many steps out as in.']]
+    done: 'Level {n} done!', alive: '{part} works again!', beat: 'Challenge beaten!', used: 'You used {n} cards.', least: 'The shortest way needs only {b}.', perfect: 'It cannot be done with fewer!', next: 'Next level', shorter: 'Try a shorter program', again: 'Look at this level again', level: 'Level {n}', hard: 'Challenge',
+    parts: { power: ['Power', 'Steps in order'], speaker: ['Speaker', 'Find the bug'], fan: ['Fan', 'Repeat'], screen: ['Screen', 'If… then…'], cpu: ['CPU', 'Break it down'], memory: ['Memory', 'A pack that calls itself'] },
+    levels: {
+      power1: ['Steps in order', 'Line up cards so Bit collects every battery, then press Run.', ['The beam shows where Bit is looking. Move takes Bit one tile that way.', 'Left and Right only spin Bit on the spot. Add Move after them.', 'The first three cards are: Move, Move, Right.']],
+      power: ['Bit’s left, not yours', 'This time Bit is looking towards you. Left means Bit’s own left.', ['Imagine standing where Bit stands and looking along the beam.', 'Press One card to see which way Bit spins at each turn.', 'The first three cards are: Move, Move, Left.']],
+      power3: ['Which branch first?', 'The path splits in two. Which branch first takes fewer cards?', ['After the first branch, Bit has to come back to the fork.', 'To turn around, use two turns in a row.', 'Take the short branch first: Move, Move, Left, Move.']],
+      power4: ['Plan the route', 'There are many ways to go. Which one gets every battery with the fewest cards?', ['The nearest battery is not always the best one to take first.', 'Turning around costs two extra cards. One route never turns around.', 'Go to the end of the first edge: Move, Move, Move, Right.']],
+      speaker1: ['One card too many', 'There is one card too many. Press Run, see where Bit gets into trouble, then delete it.', ['Press One card to watch Bit do one thing at a time.', 'Tap the card you want to remove, then press the button with the ×.', 'Bit goes one tile too far before the turn. Take out one Move at the start.']],
+      speaker: ['Find the bug', 'This program has 2 mistakes. Press Run, see where Bit gets into trouble, then fix it.', ['Press One card to watch Bit do one thing at a time.', 'The card that zaps Bit is not always the wrong one. Check the card just before it.', 'Change one Left into Right, and add the one Move that is missing.']],
+      speaker3: ['No zap, still wrong', 'Bit never gets zapped this time, but batteries are left behind. Find the 2 wrong cards.', ['Press One card and watch where Bit starts to walk away from the batteries.', 'Every Move is right. Check the turns.', 'Cards 4 and 7 turn the wrong way.']],
+      speaker4: ['A bug in the loop', 'Repeat makes Bit do the whole row again. There are 2 mistakes, and one only shows on the next round.', ['First get round one right. Then watch round two.', 'When it repeats, Bit must be looking the same way as at the start.', 'Card 8 turns the wrong way. And just before Repeat, one Right is missing.']],
+      fan1: ['Repeat', 'A long path, but only 3 places for cards. Try the Repeat card.', ['Repeat sends Bit back to the first card of the row to do it all again.', 'Bit does one thing over and over. Which one?', 'Two cards are enough: Move, then Repeat.']],
+      fan2: ['One stair, many stairs', 'Every stair is the same. Write the commands for one stair, then add Repeat.', ['One stair has two tiles and two turns.', 'After a stair, Bit must look the same way as at the start. Only then can it repeat.', 'Begin with: Move, Left, Move. Which turn comes next?']],
+      fan: ['Repeat a whole blade', 'All four blades are the same. Write the commands for one blade, then add Repeat.', ['Repeat sends Bit back to the first card of the row to do it all again.', 'A blade has 3 edges of 2 tiles each. Turn at the corner where an edge ends.', 'After the third edge, turn left onto the next blade. That is the moment to repeat.']],
+      fan4: ['The gear ring', 'This ring is made of equal pieces. Where does one piece start, and where does it end?', ['There are 4 batteries, so try splitting the ring into 4 pieces.', 'Repeat at the moment when Bit stands at the start of the next piece.', 'Begin with: Left, Move, Right, Move, Move, Right.']],
+      screen1: ['If… then…', 'The sides have different lengths, but a yellow tile always marks the turn. Give the turn card a colour.', ['A yellow card only works while Bit stands on a yellow tile. On any other tile Bit skips it.', 'Add Left, then choose Yellow for that card.', 'Three cards are enough: Move, a yellow Left and Repeat.']],
+      screen: ['Two colours, two turns', 'Now there are two colours. Each colour marks one way to turn.', ['On yellow, Bit needs to turn left. What about purple?', 'Give each turn card a colour. Bit skips a card when the tile has another colour.', 'Four cards are enough: Move, a yellow turn, a purple turn and Repeat.']],
+      screen3: ['To the end and back', 'Every column ends in a purple tile. How does Bit get back out from there?', ['To turn around, use two turns in a row.', 'Both of those turns need to be purple.', 'On yellow Bit turns left, on the way in and on the way out.']],
+      screen4: ['No card for white', 'White: left. Yellow: right. Purple: straight on. But you cannot pick white for a card!', ['A card without a colour works on every tile.', 'Turn left on every tile, then correct it on purple and on yellow.', 'One left and then two rights add up to one right.']],
+      cpu1: ['Pack it up', 'Bit has to go 4 tiles, three times. Put 4 Move cards in pack A, then call pack A three times.', ['The A card runs all of pack A, then goes back to Main.', 'Between two calls, Main does the turning.', 'Main: A, Left, A, Right, A.']],
+      cpu2: ['A pack inside a loop', 'This shape has 4 sides, and each side has 3 equal stairs. What should pack A do?', ['Let pack A cross exactly one stair and end up looking the same way as before.', 'Calling A three times finishes one side.', 'After a side turn right, then repeat for the next side.']],
+      cpu: ['Break it down', 'In pack A, teach Bit to fetch the battery from one CPU pin. Then let Main call pack A many times.', ['The A card runs all of pack A, then goes back to Main.', 'Pack A: move to the pin, turn in, take the battery, turn around and come out, then move once more.', 'Each side has 3 pins. After 3 pins turn right, then repeat for the next side.']],
+      cpu4: ['Rows of any length', 'The rows have different lengths. Teach pack A to walk one whole row, however long it is.', ['Purple means the row goes on.', 'Repeat inside pack A goes back to the start of pack A. It can have a colour too.', 'Pack A: Move, a purple Repeat. Main only does the turning.']],
+      memory1: ['A pack that calls itself', 'No Repeat card here! But pack A may contain the A card itself.', ['When Bit reaches A at the end of pack A, it starts pack A again.', 'Yellow and purple mark the turns, one way each.', 'Pack A: Move, a yellow turn, a purple turn, then A. Main needs just one A.']],
+      memory2: ['As many down as up', 'Bit goes down exactly as many steps as it went up. How can it remember?', ['When pack A calls A, the cards behind it wait. After the call, Bit comes back to finish them.', 'Put one Move before the A card and one Move after it.', 'Pack A: Move, a purple A, a yellow Right, Move. Main turns towards the next mountain.']],
+      memory: ['In and out again', 'Branches differ in length. How can Bit remember how far in it went?', ['Pack A may contain the A card: a pack that calls itself.', 'Each call to A puts the cards behind it on hold. When the call ends, Bit comes back to finish them.', 'Try pack A as: Move, purple A, two yellow turns, Move. As many steps out as in.']],
+      memory4: ['A tree of trees', 'Every branch is a smaller tree. Write pack A so that Bit visits the whole tree.', ['On purple the path splits: one branch on the left, one on the right.', 'Coming out of the left branch, Bit is already looking at the right one.', 'Pack A: Move, Move, Left, two purple A cards, Left, Move, Move.']]
     }
   }
 };
 let lang = 'vi';
 const T = (k, v = {}) => WORDS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
-const part = lv => { const [name, idea, goal, hints] = WORDS[lang].parts[lv.id]; return { name, idea, goal, hints }; };
+const nameOf = p => WORDS[lang].parts[p][0];
+const told = lv => { const [idea, goal, hints] = WORDS[lang].levels[lv.id]; return { idea, goal, hints }; };
 
-/* ============================================================ levels
+/* ============================================================ levels: four for each part of the computer, the fourth is its challenge
    . nothing   # tile   y yellow   v purple   * Y V the same with a battery
-   at: x, y, facing (0 up, 1 right, 2 down, 3 left)   max: cards in Main, in pack A
-   best: fewest cards that can solve it, found by trying every shorter program */
+   at: x, y, facing (0 up, 1 right, 2 down, 3 left)   max: cards in Main, in pack A   start: the program with mistakes in it
+   best: fewest cards that can solve it, found by trying every shorter program
+   prop: where the part itself stands   fill: what appears inside the path at the end   clear: ground kept free of small parts */
+const KIT = ['power', 'speaker', 'fan', 'screen', 'cpu', 'memory'], TAG = ['PSU1', 'SPK1', 'FAN1', 'LCD1', 'U1', 'RAM1'];
 const LEVELS = [
-  { id: 'power', ops: 'FLR', max: [10, 0], best: 7, at: [0, 0, 2], map: ['#.', '*.', '#*', '.#', '.*'], prop: [3.1, 1.1, 1.05], tag: 'PSU1' },
-  { id: 'speaker', ops: 'FLR', max: [14, 0], best: 12, at: [0, 2, 1], map: ['.*#*.', '.#.#.', '##.#*'], start: 'FLFFLFFRFLF', prop: [-1.9, 2, 1.1], tag: 'SPK1' },
-  { id: 'fan', ops: 'FLRX', max: [12, 0], best: 10, at: [2, 2, 0], map: ['..#*#..', '..#.#..', '###.###', '*.....*', '###.###', '..#.#..', '..#*#..'], prop: [3, 3, 1], tag: 'FAN1' },
-  { id: 'screen', ops: 'FLRX', max: [6, 0], best: 4, at: [6, 6, 0], map: ['....yY.', '...yvvy', '...#..#', '.Y#v..*', 'yv....#', 'Yv....#', '.y###*#'], prop: [.9, .9, .95], tag: 'LCD1' },
-  { id: 'cpu', ops: 'FLRXA', max: [8, 10], best: 13, at: [1, 1, 1], map: ['..*.*.*..', '.#######.', '*#.....#*', '.#.....#.', '*#.....#*', '.#.....#.', '*#.....#*', '.#######.', '..*.*.*..'], prop: [4, 4, 2.1], tag: 'U1' },
-  { id: 'memory', ops: 'FLRXA', max: [8, 8], best: 11, at: [0, 4, 1], map: ['......Y..', '..Y...v..', '..v...v.Y', '..v.Y.v.v', 'vvvvvvvvv'], prop: [0, 0, 1], tag: 'RAM1', hard: true }
+  { id: 'power1', part: 'power', ops: 'FLR', max: [6, 0], best: 4, at: [0, 0, 1], map: ['##*', '..*'], prop: [1.25, -1.75, 1.1] },
+  { id: 'power', part: 'power', ops: 'FLR', max: [10, 0], best: 7, at: [0, 0, 2], map: ['#.', '*.', '#*', '.#', '.*'], prop: [3.1, 1.1, 1.05] },
+  { id: 'power3', part: 'power', ops: 'FLR', max: [12, 0], best: 10, at: [1, 2, 0], map: ['*###*', '.#...', '.#...'], prop: [3.5, 2.25, 1.1] },
+  { id: 'power4', part: 'power', ops: 'FLR', max: [16, 0], best: 13, at: [1, 0, 1], map: ['#####', '#.#.*', '##*##', '*.#..', '###..'], prop: [.25, -1.75, 1.1] },
+  { id: 'speaker1', part: 'speaker', ops: 'FLR', max: [10, 0], best: 8, at: [0, 0, 1], map: ['###..', '..#..', '..***'], start: 'FFFRFFLFF', prop: [.25, 2.25, 1.1] },
+  { id: 'speaker', part: 'speaker', ops: 'FLR', max: [14, 0], best: 12, at: [0, 2, 1], map: ['.*#*.', '.#.#.', '##.#*'], start: 'FLFFLFFRFLF', prop: [-1.9, 2, 1.1] },
+  { id: 'speaker3', part: 'speaker', ops: 'FLR', max: [14, 0], best: 11, at: [2, 2, 3], map: ['###.*', '#.#.*', '#####', '#.*.#', '##*##'], start: 'LFFRFFRFFFF', prop: [-1.75, 1, 1.1] },
+  { id: 'speaker4', part: 'speaker', ops: 'FLRX', max: [12, 0], best: 11, at: [0, 6, 1], map: ['......*', '.....*#', '.....#.', '...*##.', '..*#...', '..#....', '###....'], start: 'FFLFFRFRFX', prop: [.25, 4, 1.15] },
+  { id: 'fan1', part: 'fan', ops: 'FLRX', max: [3, 0], best: 2, at: [0, 0, 1], map: ['###*##*#*'], prop: [4.25, 2.25, 1.15] },
+  { id: 'fan2', part: 'fan', ops: 'FLRX', max: [6, 0], best: 5, at: [0, 4, 1], map: ['....#*', '...#*.', '..#*..', '.#*...', '#*....'], prop: [1, 0, 1.15] },
+  { id: 'fan', part: 'fan', ops: 'FLRX', max: [12, 0], best: 10, at: [2, 2, 0], map: ['..#*#..', '..#.#..', '###.###', '*.....*', '###.###', '..#.#..', '..#*#..'], prop: [3, 3, 1], inside: true, clear: [[3, 3, 2.5]] },
+  { id: 'fan4', part: 'fan', ops: 'FLRX', max: [14, 0], best: 12, at: [1, 4, 0], map: ['..###..', '.*#.#*.', '##...##', '#.....#', '##...##', '.*#.#*.', '..###..'], prop: [3, 3, 1] },
+  { id: 'screen1', part: 'screen', ops: 'FLRX', max: [4, 0], best: 3, at: [0, 0, 2], map: ['#.Y###Y', '#.#...#', '#.#.*.#', '#.#.#.#', '#.Y#y.#', '#.....#', 'Y#####Y'], prop: [2.75, -1.25, 1.1] },
+  { id: 'screen', part: 'screen', ops: 'FLRX', max: [6, 0], best: 4, at: [6, 6, 0], map: ['....yY.', '...yvvy', '...#..#', '.Y#v..*', 'yv....#', 'Yv....#', '.y###*#'], prop: [.9, .9, .95], clear: [[2, 4.5, 1.5], [4.5, 2, 1.5], [4.5, 4.5, 1]], fill: ['#ff5c48', [1.5, 3.5], [3.5, 3.5], [3.5, 1.5], [5.38, 1.5], [5.38, 5.38], [1.5, 5.38]] },
+  { id: 'screen3', part: 'screen', ops: 'FLRX', max: [6, 0], best: 5, at: [0, 4, 1], map: ['.......V', '.....V.#', '...V.#.#', '.V.#.#.#', '#y#y#y#y'], prop: [1.5, .5, 1.1] },
+  { id: 'screen4', part: 'screen', ops: 'FLRX', max: [8, 0], best: 6, at: [1, 0, 1], map: ['.yvy....', 'y..#Vy..', 'v....#vy', 'y#.....v', '.V....#Y', '.y#..#y.', '..v.#y..', '..yvY...'], prop: [-2, 1.75, 1.1], clear: [[2, 2, 2], [4, 3.5, 2], [3, 4.5, 1.5]], fill: ['#3fb573', [.5, .5], [2.5, .5], [2.5, 1.5], [4.5, 1.5], [4.5, 2.5], [6.5, 2.5], [6.5, 3.5], [5.5, 3.5], [5.5, 4.5], [4.5, 4.5], [4.5, 5.5], [3.5, 5.5], [3.5, 6.5], [2.5, 6.5], [2.5, 4.5], [1.5, 4.5], [1.5, 2.5], [.5, 2.5]] },
+  { id: 'cpu1', part: 'cpu', ops: 'FLRA', max: [6, 6], best: 9, at: [0, 0, 2], map: ['#....', '#....', '#....', '#....', '*###*', '....#', '....#', '....#', '....*'], prop: [3, 1.75, 1.05] },
+  { id: 'cpu2', part: 'cpu', ops: 'FLRXA', max: [6, 6], best: 9, at: [3, 6, 0], map: ['...#...', '..###..', '.#*.*#.', '##...##', '.#*.*#.', '..###..', '...#...'], prop: [3, 3, .48] },
+  { id: 'cpu', part: 'cpu', ops: 'FLRXA', max: [8, 10], best: 13, at: [1, 1, 1], map: ['..*.*.*..', '.#######.', '*#.....#*', '.#.....#.', '*#.....#*', '.#.....#.', '*#.....#*', '.#######.', '..*.*.*..'], prop: [4, 4, 2.1], inside: true },
+  { id: 'cpu4', part: 'cpu', ops: 'FLRXA', max: [10, 6], best: 11, at: [0, 0, 1], map: ['vvvv*..', '....v..', '.*vv#..', '.v.....', '.#vvvv*', '......v', '..*vvv#', '..v....', '..#v*..'], prop: [-1.25, 2.75, 1] },
+  { id: 'memory1', part: 'memory', ops: 'FLRA', max: [3, 6], best: 5, at: [6, 0, 3], map: ['..Y###y', '..#...#', '..#...#', '..#...#', 'V#####Y', 'vy#....', '.vV....'], prop: [0, 2.25, 1.05] },
+  { id: 'memory2', part: 'memory', ops: 'FLRXA', max: [5, 6], best: 7, at: [0, 6, 0], map: ['....YvV', '....v..', '.Yvvv..', '.v.....', '.v.....', 'Yv.....', 'v......'], prop: [1, .25, 1.05] },
+  { id: 'memory', part: 'memory', ops: 'FLRXA', max: [8, 8], best: 11, at: [0, 4, 1], map: ['......Y..', '..Y...v..', '..v...v.Y', '..v.Y.v.v', 'vvvvvvvvv'], prop: [0, 0, 1], inside: true },
+  { id: 'memory4', part: 'memory', ops: 'FLRXA', max: [4, 10], best: 9, at: [4, 6, 0], map: ['*......', '#......', 'v#v#*.*', '#.#...#', '*.v#v#v', '..#.#.#', '..*.#.*'], prop: [3, .25, 1.05] }
 ];
-for (const lv of LEVELS) {
-  lv.tiles = new Map(); lv.pins = [];
+LEVELS.forEach((lv, i) => {
+  lv.n = i % 4 + 1; lv.hard = lv.n === 4; lv.tiles = new Map(); lv.pins = [];
   lv.map.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === '.') return;
     lv.tiles.set(x + ',' + y, { x, y, c: ch === 'y' || ch === 'Y' ? 'y' : ch === 'v' || ch === 'V' ? 'v' : '' });
     if ('*YV'.includes(ch)) lv.pins.push(x + ',' + y);
   }));
   lv.colours = [...new Set([...lv.tiles.values()].map(t => t.c))].filter(Boolean).sort().reverse();
-}
-const TOTAL = LEVELS.length * 3;
+});
+const TOTAL = LEVELS.length * 3, fourOf = p => LEVELS.slice(p * 4, p * 4 + 4);      // p: number of the part in KIT
 
 /* ============================================================ the machine that runs a program
    A program is [Main, pack A]; a card is {op, c}: F forward, L R turns, X back to the start of this row,
@@ -376,7 +449,8 @@ function run(lv, prog) {
 const count = p => p[0].length + p[1].length;
 const lights = (lv, n) => n <= lv.best ? 3 : n <= lv.best + 2 ? 2 : 1;
 
-/* ============================================================ what is kept: on this device only, one part per robot */
+/* ============================================================ what is kept: on this device only, apart for each robot.
+   bots[i].parts holds one entry per level, by its id (the name is from the time when every part had one level) */
 const KEY = 'robotBit1';
 const nobody = () => ({ parts: {} });
 let save = { lang: 'vi', sound: true, last: -1, bots: [nobody(), nobody(), nobody(), nobody()] };
@@ -390,6 +464,8 @@ let who = 0;
 const mine = (lv, b = who) => save.bots[b].parts[lv.id] ||= {};
 const litOf = (lv, b = who) => { const n = save.bots[b].parts[lv.id]?.best; return n > 0 ? lights(lv, n) : 0; };
 const litAll = b => LEVELS.reduce((n, lv) => n + litOf(lv, b), 0);
+const alive = p => fourOf(p).every(lv => lv.hard || litOf(lv));       // a part works again when its three normal levels are solved
+const nextOf = p => fourOf(p).find(lv => !litOf(lv));
 /* cards are saved as text, "F" or "Fy", so an old or damaged save can be checked while reading it */
 const pack = prog => prog.map(r => r.map(c => c.op + c.c).join(' '));
 const unpack = (lv, s) => [0, 1].map(r => String(s?.[r] || '').split(' ').filter(w => /^[FLRXA][yv]?$/.test(w) && lv.ops.includes(w[0])).slice(0, lv.max[r]).map(w => ({ op: w[0], c: lv.colours.includes(w[1]) ? w[1] : '' })));
@@ -575,7 +651,7 @@ const PARTS = {
 let view = 'pick', cur = 0, spots = [], hot = -1, t0 = 0, tight = false, F = { x: 0, y: 0, w: 1, h: 1 };
 const L = () => LEVELS[cur];
 function grid(cols, rows, order, wide, tall, mid, foot) {              // spots for the robots or the parts; foot is the room for names
-  const cw = F.w / cols, ch = F.h / rows, s = Math.max(20, Math.min(cw / wide, (ch - foot) / tall)), high = s * tall + foot; C = { s, x: W / 2, y: H / 2 };
+  const cw = F.w / cols, ch = (F.h - 8) / rows, s = Math.max(20, Math.min(cw / wide, (ch - foot) / tall)), high = s * tall + foot; C = { s, x: W / 2, y: H / 2 };
   return order.map(n => { const left = F.x + n % cols * cw, cx = left + cw / 2, top = F.y + (n / cols | 0) * ch + (ch - high) / 2, [x, y] = inv(cx, top + s * tall * mid); return { x, y, cx, left, top, cw, high }; });
 }
 function place() {
@@ -587,15 +663,36 @@ function place() {
   tight = view === 'level' && !beside && F.h < 300;
   if (view === 'pick') spots = wide ? grid(4, 1, [0, 1, 2, 3], 1.42, 1.6, .69, 106) : grid(2, 2, [0, 1, 2, 3], 1.42, 1.6, .69, 100);
   else if (view === 'map') spots = wide ? grid(3, 2, [0, 1, 2, 5, 4, 3], 3.5, 2.5, .61, H < 346 ? 66 : 84) : grid(2, 3, [0, 1, 3, 2, 4, 5], 3.4, 2.5, .61, 84);
+  else if (view === 'part') {                                          // four small boards, and in the gap between them the part itself
+    const w = Math.min(F.w, 1240), h = Math.min(F.h, 860), mid = wide ? Math.min(300, Math.max(96, w * .2)) : 0, gap = wide ? 0 : Math.min(150, Math.max(80, h * .2)), cw = (w - mid) / 2, ch = (h - gap) / 2;
+    const foot = cw < 176 ? 70 : H < 400 ? 43 : 50, pw = Math.min(cw - 14, (ch - foot - 10) / FLAT, 430), high = pw * FLAT + foot, s = wide ? mid / 3.35 : gap / 2.35; C = { s, x: F.x + F.w / 2, y: F.y + F.h / 2 };
+    spots = fourOf(cur >> 2).map((lv, i) => {
+      const left = C.x + (i & 1 ? mid / 2 : -mid / 2 - cw), top = C.y + (i > 1 ? gap / 2 : -gap / 2 - ch) + (ch - high) / 2, cx = left + cw / 2, cy = top + pw * FLAT / 2, [x, y] = inv(cx, cy);
+      const u = (lv.map[0].length - 1) / 2, v = (lv.map.length - 1) / 2, n = Math.max(5, lv.map[0].length, lv.map.length) + .8, z = pw / (n * 2 * SQ);
+      return { x, y, cx, left, top, cw, high, u, v, n, half: pw / (4 * SQ * s), cam: { s: z, x: cx - (u - v) * SQ * z, y: cy - (u + v) * SQ * FLAT * z } };
+    });
+  }
   else {
     const lv = L(), at = [...lv.tiles.values()], xs = at.map(p => (p.x - p.y) * SQ), ys = at.map(p => (p.x + p.y) * SQ * FLAT), [px, py, pk] = lv.prop;
-    if (!['fan', 'cpu', 'memory'].includes(lv.id)) { xs.push((px - py) * SQ - 1.2 * pk, (px - py) * SQ + 1.2 * pk); ys.push((px + py) * SQ * FLAT - .7 * pk, (px + py) * SQ * FLAT + .7 * pk); }
+    if (!lv.inside) { xs.push((px - py) * SQ - 1.2 * pk, (px - py) * SQ + 1.2 * pk); ys.push((px + py) * SQ * FLAT - .7 * pk, (px + py) * SQ * FLAT + .7 * pk); }
     const a = Math.min(...xs) - 1, b = Math.max(...xs) + 1, c = Math.min(...ys) - 1.15, d = Math.max(...ys) + .65, top = tight ? 0 : Math.min(F.h * .34, $('ruler').offsetHeight + 14);
     const s = Math.min(F.w / (b - a), (F.h - top) / (d - c), 112); C = { s, x: F.x + F.w / 2 - s * (a + b) / 2, y: F.y + top + (F.h - top) / 2 - s * (c + d) / 2 };
   }
   baseOld = true; if (view !== 'level') tags();
 }
 const route = (a, b) => { const m = (a.x + b.x) / 2; return [V(a.x, a.y), V(m, a.y), V(m, b.y), V(b.x, b.y)]; };
+function wire(p) {                                                   // from the rim of a small board to the part at 0,0: slanted first, then along the grid
+  const X = Math.abs(p.x), Y = Math.abs(p.y), a = Math.sign(p.x), b = Math.sign(p.y), d = Math.min(X, Y), h = p.half, turn = [a * (X - d), b * (Y - d)];
+  return (d > h ? [[a * (X - h), b * (Y - h)], turn, [0, 0]] : [X > Y ? [a * (X - h), turn[1]] : [turn[0], b * (Y - h)], [0, 0]]).map(q => V(q[0], q[1]));
+}
+const copper = p => { line(p, '#054048', C.s * .2); line(p, '#c08a2c', C.s * .11); };
+const live = (p, t) => { line(p, '#ffcf33', C.s * .11); g.setLineDash([C.s * .14, C.s * .5]); g.lineDashOffset = -t * C.s * .9; line(p, '#fffbe8', C.s * .11); g.setLineDash([]); };
+const footprint = (x, y, tag) => flat(x, y, 0, () => { round(-1.22, -1.22, 2.44, 2.44, .22); g.strokeStyle = 'rgba(243,251,247,.75)'; g.lineWidth = .045; g.stroke(); words(tag, .24, 'rgba(243,251,247,.9)', -.82, 1.06); });
+const within = (cam, f) => { const was = C; C = cam; f(); C = was; };   // draw with the camera of a small board
+function path(lv) {                                                  // the tiles, and a mark where Bit starts
+  [...lv.tiles.values()].sort((a, b) => a.x + a.y - b.x - b.y).forEach(p => tile(p.x, p.y, p.c));
+  const [x, y, d] = lv.at; flat(x, y, TILE, () => { g.beginPath(); g.arc(0, 0, .25, 0, TAU); g.strokeStyle = 'rgba(16,38,44,.5)'; g.lineWidth = .045; g.stroke(); shape([[-.1, .08], [0, -.13], [.1, .08]], 'rgba(16,38,44,.5)'); }, d * Math.PI / 2);
+}
 function paintBase() {
   g = baseG; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1;
   if (view === 'pick') {
@@ -606,13 +703,18 @@ function paintBase() {
   }
   else if (view === 'map') {
     board(11, spots.map(p => [p.x, p.y, 1.5]));
-    for (let i = 0; i < 5; i++) { const p = route(spots[i], spots[i + 1]); line(p, '#054048', C.s * .2); line(p, '#c08a2c', C.s * .11); }
-    spots.forEach((p, i) => flat(p.x, p.y, 0, () => { round(-1.22, -1.22, 2.44, 2.44, .22); g.strokeStyle = 'rgba(243,251,247,.75)'; g.lineWidth = .045; g.stroke(); words(LEVELS[i].tag, .24, 'rgba(243,251,247,.9)', -.82, 1.06); }));
-  } else {
-    const lv = L(), at = [...lv.tiles.values()];
-    board(20 + cur, at.map(p => [p.x, p.y]).concat([[lv.prop[0], lv.prop[1], 1.1 * lv.prop[2]]], lv.id === 'screen' ? [[2, 4.5, 1.5], [4.5, 2, 1.5], [4.5, 4.5, 1]] : lv.id === 'fan' ? [[3, 3, 2.5]] : []));
-    at.sort((a, b) => a.x + a.y - b.x - b.y).forEach(p => tile(p.x, p.y, p.c));
-    const [x, y, d] = lv.at; flat(x, y, TILE, () => { g.beginPath(); g.arc(0, 0, .25, 0, TAU); g.strokeStyle = 'rgba(16,38,44,.5)'; g.lineWidth = .045; g.stroke(); shape([[-.1, .08], [0, -.13], [.1, .08]], 'rgba(16,38,44,.5)'); }, d * Math.PI / 2);
+    for (let i = 0; i < 5; i++) copper(route(spots[i], spots[i + 1]));
+    spots.forEach((p, i) => footprint(p.x, p.y, TAG[i]));
+  }
+  else if (view === 'part') {
+    board(60 + (cur >> 2), [[0, 0, 1.6], ...spots.map(p => [p.x, p.y, p.half])]); spots.forEach(p => copper(wire(p))); footprint(0, 0, TAG[cur >> 2]);
+    fourOf(cur >> 2).forEach((lv, i) => { const { cam, u, v, n } = spots[i]; within(cam, () => {
+      flat(u, v, 0, () => { round(-n / 2, -n / 2, n, n, n * .07); g.fillStyle = 'rgba(4,58,65,.92)'; g.fill(); g.strokeStyle = 'rgba(243,251,247,.75)'; g.lineWidth = 2.2 / (SQ * C.s); g.stroke(); });
+      path(lv); if (!litOf(lv)) lv.pins.forEach(k => battery(...k.split(',').map(Number), 0));
+    }); });
+  }
+  else {
+    const lv = L(); board(20 + cur, [...lv.tiles.values()].map(p => [p.x, p.y]).concat([[lv.prop[0], lv.prop[1], 1.1 * lv.prop[2]]], lv.clear || [])); path(lv);
   }
   g = screenG; baseOld = false;
 }
@@ -653,8 +755,8 @@ function finish() {
   const { ev, end, left } = play, e = ev[ev.length - 1]; rest = pose(1); play = null; endAt = t0;
   if (end === 'win') {
     rest.face = 'joy'; winAt = t0; snd.win(); mark(); controls();
-    const lv = L(), n = count(prog), m = mine(lv); if (!m.best || n < m.best) m.best = n; keep();
-    setTimeout(() => { if (winAt && view === 'level' && L() === lv) celebrate(lv, n); }, calm ? 300 : 1500); return;
+    const lv = L(), n = count(prog), m = mine(lv), was = alive(cur >> 2); if (!m.best || n < m.best) m.best = n; keep();
+    const rose = !was && alive(cur >> 2); setTimeout(() => { if (winAt && view === 'level' && L() === lv) celebrate(lv, n, rose); }, calm ? 300 : 1500); return;
   }
   if (end === 'fall') { rest.face = 'zap'; rest.zap = t0; bad = { r: e.r, i: e.i }; snd.zap(); say(T('fall', { n: e.i + 1, r: e.r ? T('inA') : '' }), 'bad'); }
   else { snd.del(); say(end === 'out' ? T(prog[0].some(c => c.op === 'A') && !prog[1].length ? 'noA' : 'out', { n: left }) : T('loop'), 'bad'); }
@@ -682,15 +784,20 @@ function draw(t) {
     return;
   }
   if (view === 'map') {
-    const done = LEVELS.map(lv => litOf(lv) > 0);
-    for (let i = 0; i < 5; i++) if (done[i]) { const p = route(spots[i], spots[i + 1]); line(p, '#ffcf33', C.s * .11); g.setLineDash([C.s * .14, C.s * .5]); g.lineDashOffset = -still * C.s * .9; line(p, '#fffbe8', C.s * .11); g.setLineDash([]); }
-    spots.map((p, i) => [p, i]).sort((a, b) => a[0].x + a[0].y - b[0].x - b[0].y).forEach(([p, i]) => PARTS[LEVELS[i].id](p.x, p.y, LEVELS[i].id === 'cpu' ? .8 : 1, done[i], still));
+    for (let i = 0; i < 5; i++) if (alive(i)) live(route(spots[i], spots[i + 1]), still);
+    spots.map((p, i) => [p, i]).sort((a, b) => a[0].x + a[0].y - b[0].x - b[0].y).forEach(([p, i]) => PARTS[KIT[i]](p.x, p.y, KIT[i] === 'cpu' ? .8 : 1, alive(i), still));
     return;
   }
-  const lv = L(), [px, py, pk] = lv.prop, inside = ['fan', 'cpu', 'memory'].includes(lv.id), p = pose(), fixed = winAt > 0;
-  if (fixed) for (const q of lv.tiles.values()) { const d = Math.hypot(q.x - p.x, q.y - p.y), w = Math.max(0, 1 - Math.abs((t - winAt) * 7 - d) / 1.8); if (w > 0) flat(q.x, q.y, TILE, () => { g.globalAlpha = w * .8; pad(.83, .15, '#fffbe0'); }); }
-  if (lv.id === 'screen' && fixed) { const e = Math.min(1, (t - winAt) * 1.4); g.globalAlpha = e * .9; poly([[1.5, 3.5], [3.5, 3.5], [3.5, 1.5], [5.38, 1.5], [5.38, 5.38], [1.5, 5.38]].map(q => V(q[0], q[1])), '#ff5c48'); g.globalAlpha = 1; }
-  PARTS[lv.id](px, py, pk, fixed, still, inside);
+  if (view === 'part') {
+    const p = cur >> 2, todo = nextOf(p); fourOf(p).forEach((lv, i) => { if (litOf(lv)) live(wire(spots[i]), -still); });
+    PARTS[KIT[p]](p === 3 ? .15 : 0, p === 3 ? .15 : 0, p === 4 ? .8 : p === 3 ? .86 : 1, alive(p), still);
+    if (todo) within(spots[todo.n - 1].cam, () => { const [x, y, d] = todo.at; flat(x + .08, y, TILE, () => disc(.32, 'rgba(8,34,42,.3)')); robot(x, y, TILE, d * Math.PI / 2, who, !calm && Math.sin(t * 1.4) > .985 ? 'blink' : 'ok'); });
+    return;
+  }
+  const lv = L(), [px, py, pk] = lv.prop, p = pose(), fixed = winAt > 0;
+  if (fixed && !calm) for (const q of lv.tiles.values()) { const d = Math.hypot(q.x - p.x, q.y - p.y), w = Math.max(0, 1 - Math.abs((t - winAt) * 7 - d) / 1.8); if (w > 0) flat(q.x, q.y, TILE, () => { g.globalAlpha = w * .8; pad(.83, .15, '#fffbe0'); }); }
+  if (lv.fill && fixed) { const [col, ...at] = lv.fill; g.globalAlpha = Math.min(1, (t - winAt) * 1.4) * .9; poly(at.map(q => V(q[0], q[1])), col); g.globalAlpha = 1; }
+  PARTS[lv.part](px, py, pk, fixed, still, lv.inside);
   if (!play?.ev[play.k]?.fall && !p.zap && !fixed) {                 // the beam shows where Bit is looking
     const c = Math.cos(p.a), s = Math.sin(p.a), at = (u, v) => V(p.x + u * c - v * s, p.y + u * s + v * c, TILE + .01), a = at(0, -.3), b = at(0, -1.4), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);
     gr.addColorStop(0, 'rgba(255,240,150,.95)'); gr.addColorStop(1, 'rgba(255,240,150,0)');
@@ -723,25 +830,30 @@ const ico = n => n === 'A' ? '<b>A</b>' : `<svg viewBox="0 0 24 24" aria-hidden=
 const leds = n => `<span class="leds">${[1, 2, 3].map(i => `<s${i <= n ? ' class="on"' : ''}></s>`).join('')}</span>`;
 let noteIs = '';                                                     // goal, bad, hint or step
 function say(s, is = 'goal') { const n = $('note'); n.hidden = !s; n.textContent = s; n.classList.toggle('bad', is === 'bad'); noteIs = s ? is : ''; }
-const settle = () => { if (noteIs !== 'hint') say(tight ? '' : part(L()).goal); };   // a hint stays while cards are placed
+const settle = () => { if (noteIs !== 'hint') say(tight ? '' : told(L()).goal); };   // a hint stays while cards are placed
 function pins() { const all = L().pins.length; $('pins').innerHTML = `<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M5.500 1h5v3h2.500a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2.500z"/></svg>${taken.size}/${all}`; }
 
 function tags() {
-  const small = W < 700;
-  $('tags').innerHTML = view === 'pick'
-    ? spots.map((p, i) => { const n = litAll(i), old = Object.keys(save.bots[i].parts).length > 0; return `<button class="tag" type="button" data-bot="${i}" style="left:${p.left + 6}px;top:${p.top}px;width:${p.cw - 12}px;height:${p.high - 40}px"><span class="lab"><b>${WORDS[lang].bots[i]}</b><i>${old ? T(save.last === i && !small ? 'last' : 'lit', { n }) : T('fresh')}</i></span></button>` + (old ? `<button class="wipe" type="button" data-wipe="${i}" style="left:${p.cx}px;top:${p.top + p.high - 38}px">${T('wipe')}</button>` : ''); }).join('')
-    : spots.map((p, i) => { const lv = LEVELS[i], q = part(lv), n = litOf(lv), next = LEVELS.findIndex(l => !litOf(l)) === i; return `<button class="tag${next ? ' next' : ''}" type="button" data-level="${i}" style="left:${p.left + 4}px;top:${p.top}px;width:${p.cw - 8}px;height:${p.high}px"><span class="lab"><b>${q.name}</b><i>${lv.hard && !small ? T('hard') + ': ' + q.idea.toLowerCase() : q.idea}</i>${leds(n)}</span></button>`; }).join('');
+  const small = W < 700, first = KIT.findIndex((_, i) => !alive(i)), todo = nextOf(cur >> 2);
+  $('tags').innerHTML = spots.map((p, i) => {
+    const box = (m, cut = 0) => `style="left:${p.left + m}px;top:${p.top}px;width:${p.cw - 2 * m}px;height:${p.high - cut}px"`;
+    if (view === 'pick') { const n = litAll(i), old = Object.keys(save.bots[i].parts).length > 0; return `<button class="tag" type="button" data-bot="${i}" ${box(6, 40)}><span class="lab"><b>${WORDS[lang].bots[i]}</b><i>${old ? T(save.last === i && !small ? 'last' : 'lit', { n, m: TOTAL }) : T('fresh')}</i></span></button>` + (old ? `<button class="wipe" type="button" data-wipe="${i}" style="left:${p.cx}px;top:${p.top + p.high - 38}px">${T('wipe')}</button>` : ''); }
+    if (view === 'map') return `<button class="tag${first === i ? ' next' : ''}" type="button" data-part="${i}" aria-label="${nameOf(KIT[i])}, ${WORDS[lang].parts[KIT[i]][1]}, ${T('lit', { n: fourOf(i).reduce((n, lv) => n + litOf(lv), 0), m: 12 })}" ${box(4)}><span class="lab"><b>${nameOf(KIT[i])}</b><i>${WORDS[lang].parts[KIT[i]][1]}</i><span class="leds">${fourOf(i).map(lv => `<s class="${lv.hard ? 'x' : ''}${litOf(lv) ? ' on' : ''}"></s>`).join('')}</span></span></button>`;
+    const at = (cur >> 2) * 4 + i, lv = LEVELS[at], name = lv.hard ? T('hard') : T('level', { n: lv.n }); return `<button class="tag${todo === lv ? ' next' : ''}" type="button" data-level="${at}" aria-label="${name}, ${T('lit', { n: litOf(lv), m: 3 })}" ${box(4)}><span class="lab"><b>${name}</b>${leds(litOf(lv))}</span></button>`;
+  }).join('');
 }
 function chrome() {                                                  // everything with words on it
   document.documentElement.lang = lang;
-  const lv = L(), p = part(lv), inLevel = view === 'level', main = LEVELS.slice(0, 5).filter(l => litOf(l)).length;
-  $('title').textContent = inLevel ? p.name : 'Robot Bit';
-  $('sub').textContent = inLevel ? p.idea : view === 'pick' ? T('pitch') : main === 5 ? T(litOf(LEVELS[5]) ? 'map6' : 'map5') : main ? T('mapN', { n: main, m: 5 - main }) : T('map0');
+  const lv = L(), p = cur >> 2, part = nameOf(KIT[p]), inLevel = view === 'level', main = [0, 1, 2, 3, 4].filter(alive).length, got = fourOf(p).reduce((n, l) => n + litOf(l), 0);
+  $('title').innerHTML = inLevel ? `<span>${part} · </span>` + (lv.hard ? T('hard') : T('level', { n: lv.n })) : view === 'part' ? part : 'Robot Bit';
+  $('sub').textContent = inLevel ? told(lv).idea : view === 'pick' ? T('pitch')
+    : view === 'part' ? T(!alive(p) ? 'part0' : !litOf(fourOf(p)[3]) ? 'part1' : got < 12 ? 'part2' : 'part3', { part, n: got, m: 12 })
+    : main === 5 ? T(alive(5) ? 'map6' : 'map5') : main ? T('mapN', { n: main, m: 5 - main }) : T(litAll(who) ? 'map1' : 'map0');
   $('who').firstElementChild.textContent = T('who');
   const set = (id, icon, label, text = '') => { const b = $(id); b.innerHTML = ico(icon) + (text ? `<span>${text}</span>` : ''); b.setAttribute('aria-label', label); b.title = label; };
-  set('back', 'back', T(inLevel ? 'toMap' : 'change')); set('hint', 'hint', T('hint'), T('hint')); set('snd', save.sound ? 'loud' : 'mute', T(save.sound ? 'soundOff' : 'soundOn'));
+  set('back', 'back', T(inLevel ? 'toPart' : view === 'part' ? 'toMap' : 'change')); set('hint', 'hint', T('hint'), T('hint')); set('snd', save.sound ? 'loud' : 'mute', T(save.sound ? 'soundOff' : 'soundOn'));
   $('lang').textContent = T('lang');
-  if (inLevel) { $('ruler').textContent = [p.goal, T('fall', { n: 10 })].sort((a, b) => b.length - a.length)[0]; pins(); palette(); rails(); controls(); }
+  if (inLevel) { $('ruler').textContent = [told(lv).goal, T('fall', { n: 10 })].sort((a, b) => b.length - a.length)[0]; pins(); palette(); rails(); controls(); }
 }
 
 /* ============================================================ the breadboard: building a program
@@ -791,19 +903,20 @@ function show(v, i = cur) {
   view = v; cur = i; play = null; rest = null; bad = null; winAt = 0; taken = new Set(); fx = []; hot = -1; tip = -1; root.dataset.view = v;
   if (v === 'level') {
     const lv = L(), kept = mine(lv).prog; prog = unpack(lv, kept || [[...(lv.start || '')].join(' '), '']); past = []; caret = lv.max[1] && !prog[1].length ? { r: 1, i: 0 } : { r: 0, i: prog[0].length };
-    say(part(lv).goal);
+    say(told(lv).goal);
   } else say('');
   chrome(); place();
 }
-function celebrate(lv, n) {
-  const d = $('win'), k = lights(lv, n), p = part(lv), last = cur === LEVELS.length - 1; if (d.open) return;
-  d.querySelector('h2').textContent = T('won', { part: p.name }); d.querySelector('.leds').innerHTML = [1, 2, 3].map(i => `<s${i <= k ? ' class="on"' : ''}></s>`).join('');
+function celebrate(lv, n, rose) {                                    // rose: this win brought the part back to life
+  const d = $('win'), k = lights(lv, n), four = fourOf(cur >> 2), dark = l => !l.hard && !litOf(l), on = four.find(l => l.n > lv.n && dark(l)) || four.find(dark), dare = rose && !litOf(four[3]); if (d.open) return;
+  d.querySelector('h2').textContent = rose ? T('alive', { part: nameOf(lv.part) }) : lv.hard ? T('beat') : T('done', { n: lv.n });
+  d.querySelector('.leds').innerHTML = [1, 2, 3].map(i => `<s${i <= k ? ' class="on"' : ''}></s>`).join('');
   d.querySelector('p').textContent = T('used', { n }) + ' ' + (k === 3 ? T('perfect') : T('least', { b: lv.best }));
-  const next = last || (cur === 4 && !litOf(LEVELS[5])) ? 'map' : 'next', b = [`<button type="button" class="go" data-do="${next}">${T(next === 'map' ? 'toMap' : 'next')}</button>`, `<button type="button" data-do="stay">${T(k < 3 ? 'shorter' : 'again')}</button>`];
-  if (next === 'next') b.push(`<button type="button" data-do="map">${T('toMap')}</button>`);
-  d.querySelector('.acts').innerHTML = b.join(''); d.showModal(); for (let i = 0; i < k; i++) beep(NOTES[3 + i * 2], .18, .1 + i * .22, .07);
+  const says = { next: 'next', hard: 'hard', map: 'toMap', part: 'toPart', stay: k < 3 ? 'shorter' : 'again' };
+  d.querySelector('.acts').innerHTML = [on ? 'next' : 'map', ...dare ? ['hard', 'stay'] : ['stay', 'part']].map((a, i) => `<button type="button"${i ? '' : ' class="go"'} data-do="${a}" data-to="${LEVELS.indexOf(a === 'next' ? on : four[3])}">${T(says[a])}</button>`).join('');
+  d.showModal(); for (let i = 0; i < k; i++) beep(NOTES[3 + i * 2], .18, .1 + i * .22, .07);
 }
-$('win').addEventListener('click', e => { const a = e.target.closest('[data-do]')?.dataset.do; if (!a) return; $('win').close(); if (a === 'next') show('level', cur + 1); else if (a === 'map') show('map'); else halt(); });
+$('win').addEventListener('click', e => { const b = e.target.closest('[data-do]'), a = b?.dataset.do; if (!a) return; $('win').close(); if (a === 'next' || a === 'hard') show('level', +b.dataset.to); else if (a === 'stay') halt(); else show(a); });
 $('win').addEventListener('cancel', () => halt());
 let doomed = -1;
 function askWipe(i) {
@@ -818,14 +931,15 @@ $('tags').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.wipe) askWipe(+b.dataset.wipe);
   else if (b.dataset.bot) { who = +b.dataset.bot; save.last = who; keep(); snd.put(); show('map'); }
+  else if (b.dataset.part) { snd.put(); show('part', b.dataset.part * 4); }
   else { snd.put(); show('level', +b.dataset.level); }
 });
 for (const n of ['pointerover', 'focusin']) $('tags').addEventListener(n, e => { hot = view === 'pick' ? +(e.target.closest('[data-bot]')?.dataset.bot ?? -1) : -1; });
 for (const n of ['pointerleave', 'focusout']) $('tags').addEventListener(n, () => { hot = -1; });
-$('back').addEventListener('click', () => show(view === 'level' ? 'map' : 'pick'));
+$('back').addEventListener('click', () => show({ level: 'part', part: 'map', map: 'pick' }[view]));
 $('lang').addEventListener('click', () => { save.lang = lang = lang === 'vi' ? 'en' : 'vi'; keep(); chrome(); place(); });
 $('snd').addEventListener('click', () => { save.sound = !save.sound; keep(); snd.put(); chrome(); });
-$('hint').addEventListener('click', () => { const h = part(L()).hints; tip = (tip + 1) % h.length; say(T('hintN', { n: tip + 1, m: h.length }) + h[tip], 'hint'); });
+$('hint').addEventListener('click', () => { const h = told(L()).hints; tip = (tip + 1) % h.length; say(T('hintN', { n: tip + 1, m: h.length }) + h[tip], 'hint'); });
 /* when a run ends its buttons change under the finger, so a press that comes a moment late does nothing */
 const late = () => t0 - endAt < .6;
 $('run').addEventListener('click', () => { if (!play) late() || start('run'); else if (play.mode === 'run') halt(); else { play.mode = 'run'; play.wait = false; say(''); controls(); } });
@@ -897,7 +1011,7 @@ document.addEventListener('keydown', e => {
 const watch = new ResizeObserver(() => place()); for (const id of ['stage', 'bar', 'bread']) watch.observe($(id));
 document.fonts?.ready.then(() => { baseOld = true; });
 show('pick'); requestAnimationFrame(frame);
-window.bit = { LEVELS, run, spot: (x, y, z) => V(x, y, z), size: () => C.s, look: () => ({ view, cur, tight, who, prog: pack(prog), caret, play: !!play, taken: taken.size, bad, note: $('note').textContent }) };
+window.bit = { LEVELS, KIT, run, boards: () => spots.filter(p => p.cam).map(p => ({ x: p.cx, y: p.top, w: 4 * SQ * C.s * p.half })), spot: (x, y, z) => V(x, y, z), size: () => C.s, look: () => ({ view, cur, tight, who, prog: pack(prog), caret, play: !!play, taken: taken.size, bad, note: $('note').textContent }) };
 }
 </script>
 </body>
